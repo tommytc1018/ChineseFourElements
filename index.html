@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>🚂 四素句小火車｜K2 中文造句遊戲</title>
-  <!-- Tailwind CSS -->
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 圓潤易讀的繁體中文字體 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +25,7 @@
     .btn-3d {
       transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, opacity 0.2s ease;
     }
-    .btn-3d:active {
+    .btn-3d:active:not(:disabled) {
       transform: translateY(4px);
     }
 
@@ -51,13 +51,16 @@
       animation: gentleShake 0.38s ease-in-out;
     }
 
-    /* 火車開動上下顛簸 */
-    @keyframes trainChug {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+    /* 火車過關向右開動動畫 */
+    @keyframes trainDrive {
+      0% { transform: translateX(0) translateY(0); }
+      25% { transform: translateX(12px) translateY(-5px); }
+      50% { transform: translateX(24px) translateY(0); }
+      75% { transform: translateX(12px) translateY(-5px); }
+      100% { transform: translateX(0) translateY(0); }
     }
     .animate-chug {
-      animation: trainChug 0.32s ease-in-out infinite;
+      animation: trainDrive 0.85s ease-in-out infinite;
     }
 
     /* 朗讀時高亮車廂與文字 */
@@ -123,6 +126,15 @@
       animation: floatCloud 10s ease-in-out infinite;
     }
 
+    /* 過關後「下一題」按鈕發光脈動提示 */
+    @keyframes nextPulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 4px 0 #0369A1, 0 0 0 0 rgba(14, 165, 233, 0.75); }
+      50% { transform: scale(1.06); box-shadow: 0 4px 0 #0369A1, 0 0 0 12px rgba(14, 165, 233, 0); }
+    }
+    .animate-next-glow {
+      animation: nextPulseGlow 1.15s ease-in-out infinite;
+    }
+
     /* 五彩紙屑畫布 */
     #confettiCanvas {
       position: fixed;
@@ -132,7 +144,7 @@
     }
   </style>
 </head>
-<body class="text-slate-800 pb-12 relative">
+<body class="text-slate-800 pb-10 relative">
 
   <!-- 裝飾飄浮白雲 -->
   <div class="fixed top-16 left-6 text-5xl opacity-50 pointer-events-none cloud-float hidden md:block">☁️</div>
@@ -141,87 +153,137 @@
   <!-- 五彩紙屑畫布 -->
   <canvas id="confettiCanvas"></canvas>
 
-  <!-- ==================== 頂部導覽列 ==================== -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b-4 border-sky-200 shadow-sm">
-    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <!-- 標題與星星計數 -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div class="text-2xl sm:text-3xl font-black text-sky-600 flex items-center gap-1.5 tracking-wide">
-          <span>🚂</span>
-          <span>四素句小火車</span>
-        </div>
-        <div class="flex items-center gap-1 bg-amber-100 border-2 border-amber-300 text-amber-700 font-black px-2.5 py-1 rounded-full text-sm sm:text-base shadow-sm" title="累積星星">
-          <span>⭐</span>
-          <span id="starCount">0</span>
-        </div>
+  <!-- ==================== 頂部精簡導覽列 ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-4 border-sky-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- App 標題 -->
+      <div class="text-xl sm:text-2xl font-black text-sky-600 flex items-center gap-1.5 tracking-wide">
+        <span>🚂</span>
+        <span>四素句小火車</span>
       </div>
 
-      <!-- 工具列：語音切換、靜音、自訂內容 -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <button id="langToggleBtn" type="button" onclick="toggleLanguage()" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-300 font-bold px-2.5 sm:px-3 py-1.5 rounded-full text-xs sm:text-sm flex items-center gap-1 shadow-sm">
+      <!-- 模式切換分頁 -->
+      <div class="inline-flex bg-sky-50 p-1 rounded-2xl border-2 border-sky-200 gap-1 order-3 sm:order-2 w-full sm:w-auto">
+        <button id="tabMode1" type="button" onclick="switchMode('free')" class="flex-1 sm:flex-none px-3.5 sm:px-5 py-1.5 rounded-xl font-black text-sm sm:text-base transition-all flex items-center justify-center gap-1.5 bg-amber-400 text-amber-950 shadow-sm">
+          <span>🚂</span>
+          <span>自由造句</span>
+        </button>
+        <button id="tabMode2" type="button" onclick="switchMode('challenge')" class="flex-1 sm:flex-none px-3.5 sm:px-5 py-1.5 rounded-xl font-black text-sm sm:text-base transition-all flex items-center justify-center gap-1.5 text-slate-500 hover:bg-white">
+          <span>🧩</span>
+          <span>火車排排坐</span>
+        </button>
+      </div>
+
+      <!-- 工具列：語音切換、靜音、自訂詞庫 -->
+      <div class="flex items-center gap-1.5 order-2 sm:order-3">
+        <button id="langToggleBtn" type="button" onclick="toggleLanguage()" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-300 font-bold px-2.5 py-1 rounded-full text-xs sm:text-sm flex items-center gap-1 shadow-sm">
           <span id="langIcon">🇭🇰</span>
           <span id="langLabel">廣東話</span>
         </button>
 
-        <button id="muteToggleBtn" type="button" onclick="toggleMute()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 font-bold px-2.5 py-1.5 rounded-full text-xs sm:text-sm shadow-sm" aria-label="開關音效">
+        <button id="muteToggleBtn" type="button" onclick="toggleMute()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 font-bold px-2.5 py-1 rounded-full text-xs sm:text-sm shadow-sm" aria-label="開關音效">
           <span id="muteIcon">🔊</span>
         </button>
 
-        <button type="button" onclick="openCustomModal()" class="btn-3d bg-purple-100 hover:bg-purple-200 text-purple-800 border-2 border-purple-300 font-bold px-2.5 sm:px-3 py-1.5 rounded-full text-xs sm:text-sm flex items-center gap-1 shadow-sm">
+        <button type="button" onclick="openCustomModal()" class="btn-3d bg-purple-100 hover:bg-purple-200 text-purple-800 border-2 border-purple-300 font-bold px-2.5 py-1 rounded-full text-xs sm:text-sm flex items-center gap-1 shadow-sm">
           <span>✏️</span>
-          <span class="hidden sm:inline">自訂內容</span>
-          <span class="sm:hidden">自訂</span>
+          <span class="hidden sm:inline">自訂詞庫</span>
+          <span class="sm:hidden">詞庫</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== 主內容區 ==================== -->
-  <main class="max-w-5xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6 relative z-10">
+  <!-- ==================== 主內容區（緊湊一頁式佈局） ==================== -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-3 relative z-10 space-y-3">
 
-    <!-- 兩大遊戲模式切換 -->
-    <div class="flex justify-center mb-4">
-      <div class="inline-flex bg-white p-1.5 rounded-3xl border-4 border-sky-200 shadow-md gap-1.5 w-full sm:w-auto">
-        <button id="tabMode1" type="button" onclick="switchMode('free')" class="flex-1 sm:flex-none px-4 sm:px-7 py-2.5 rounded-2xl font-black text-base sm:text-lg transition-all flex items-center justify-center gap-2 bg-amber-400 text-amber-950 shadow-sm">
-          <span>🚂</span>
-          <span>自由造句小火車</span>
+    <!-- ==================== 模式一頂部：操作按鈕列 + 完整四素句顯示區 ==================== -->
+    <section id="mode1TopBar" class="space-y-3">
+      <!-- 最上方操作按鈕列 -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+        <button id="randomBtn" type="button" onclick="randomizeSentence()" class="btn-3d flex-1 sm:flex-none bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-black text-lg sm:text-xl px-6 sm:px-8 py-2.5 sm:py-3 rounded-2xl shadow-[0_5px_0_#C2410C] flex items-center justify-center gap-2">
+          <span>🎲</span>
+          <span>下一句（隨機更換）</span>
         </button>
-        <button id="tabMode2" type="button" onclick="switchMode('challenge')" class="flex-1 sm:flex-none px-4 sm:px-7 py-2.5 rounded-2xl font-black text-base sm:text-lg transition-all flex items-center justify-center gap-2 text-slate-500 hover:bg-slate-100">
-          <span>🧩</span>
-          <span>火車排排坐</span>
+        <button type="button" onclick="speakFullSentence()" class="btn-3d flex-1 sm:flex-none bg-emerald-500 hover:bg-emerald-400 text-white font-black text-lg sm:text-xl px-5 sm:px-7 py-2.5 sm:py-3 rounded-2xl shadow-[0_5px_0_#047857] flex items-center justify-center gap-2">
+          <span>🔊</span>
+          <span>朗讀整句</span>
         </button>
       </div>
-    </div>
+
+      <!-- 中間：完整四素句顯示區（純顯示，點擊不觸發換句） -->
+      <div class="bg-white rounded-3xl border-4 border-sky-200 px-4 py-3 sm:px-6 sm:py-4 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+          <span class="text-xs font-black text-sky-600 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">📝 完整四素句</span>
+          <span id="scenarioTag" class="text-xs font-bold text-slate-500">情景：公園</span>
+        </div>
+        <div id="sentenceDisplay" class="text-xl sm:text-3xl md:text-4xl font-black leading-relaxed text-center tracking-wide flex flex-wrap items-center justify-center gap-y-1.5">
+          <!-- JS 動態填入四色句子 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模式二頂部：操作按鈕列 + 計分區 ==================== -->
+    <section id="mode2TopBar" class="hidden space-y-2.5">
+      <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2 bg-white/90 rounded-2xl border-2 border-sky-200 p-2.5 shadow-sm">
+        <!-- 左側核心按鈕：下一題、重新排列、朗讀整句 -->
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button id="nextChallengeBtn" type="button" onclick="startNewChallenge()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black text-base sm:text-lg px-4 sm:px-5 py-2 rounded-xl shadow-[0_4px_0_#0369A1] flex items-center gap-1.5">
+            <span>➡️</span>
+            <span>下一題</span>
+          </button>
+          <button type="button" onclick="resetCurrentChallenge()" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-black text-sm sm:text-base px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5">
+            <span>🔄</span>
+            <span>重新排列</span>
+          </button>
+          <button id="challengeSpeakBtn" type="button" onclick="speakChallengeSentence()" disabled class="btn-3d bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none text-white font-black text-sm sm:text-base px-3.5 py-2 rounded-xl shadow-[0_4px_0_#047857] flex items-center gap-1.5">
+            <span>🔊</span>
+            <span>朗讀整句</span>
+          </button>
+        </div>
+
+        <!-- 右側：顏色提示開關與星星計分 -->
+        <div class="flex items-center gap-2">
+          <button id="colorHintBtn" type="button" onclick="toggleColorHint()" class="btn-3d text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full border-2 border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100">
+            🎨 顏色提示：<span id="colorHintStatus">關</span>
+          </button>
+          <div class="flex items-center gap-1 bg-amber-100 border-2 border-amber-300 text-amber-800 font-black px-3 py-1 rounded-full text-sm sm:text-base shadow-sm" title="累積星星">
+            <span>⭐</span>
+            <span id="starCount">0</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- 提示訊息條 -->
-    <div class="mb-5 text-center min-h-[44px] flex items-center justify-center">
-      <div id="feedbackPill" class="inline-flex items-center gap-2 px-5 py-2 rounded-full font-bold text-sm sm:text-base bg-white/90 border-2 border-sky-200 text-sky-800 shadow-sm transition-all">
+    <div class="text-center min-h-[36px] flex items-center justify-center">
+      <div id="feedbackPill" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-bold text-xs sm:text-sm bg-white/90 border-2 border-sky-200 text-sky-800 shadow-sm transition-all">
         <span id="feedbackIcon">💡</span>
-        <span id="feedbackText">點擊任何一節車廂可以更換詞語，或按下方按鈕隨機更換造句！</span>
+        <span id="feedbackText">點擊任何一節車廂即可更換詞語</span>
       </div>
     </div>
 
     <!-- ==================== 火車主舞台（嚴格只有 4 節車廂） ==================== -->
-    <section id="trainStage" class="relative mb-6">
-      <div id="trainCarsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-end relative z-10">
+    <section id="trainStage" class="relative rounded-3xl p-1">
+      <div id="trainCarsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 items-end relative z-10">
 
         <!-- 車廂 1：🟡 時間（什麼時候） -->
         <div class="relative flex flex-col items-center">
           <!-- 火車頭煙囪 -->
-          <div class="hidden sm:flex flex-col items-center absolute -top-7 left-6 pointer-events-none">
-            <div class="w-4 h-4 rounded-full bg-white/85 smoke-puff"></div>
-            <div class="w-6 h-5 bg-amber-600 rounded-t-md border-2 border-amber-800"></div>
+          <div class="hidden lg:flex flex-col items-center absolute -top-6 left-6 pointer-events-none">
+            <div class="w-3.5 h-3.5 rounded-full bg-white/85 smoke-puff"></div>
+            <div class="w-5 h-4 bg-amber-600 rounded-t-md border-2 border-amber-800"></div>
           </div>
 
-          <button id="car-time" type="button" onclick="handleCarClick('time')" class="btn-3d w-full bg-amber-300 hover:bg-amber-200 border-4 border-amber-500 rounded-3xl p-3 sm:p-4 shadow-[0_6px_0_#D97706] flex flex-col items-center justify-between min-h-[172px] sm:min-h-[200px] relative overflow-hidden">
+          <button id="car-time" type="button" onclick="handleCarClick('time')" class="btn-3d w-full bg-amber-300 hover:bg-amber-200 border-4 border-amber-500 rounded-3xl p-2.5 sm:p-3.5 shadow-[0_5px_0_#D97706] flex flex-col items-center justify-between min-h-[144px] sm:min-h-[168px] relative overflow-hidden">
             <div class="w-full flex items-center justify-between">
-              <span class="bg-amber-600 text-white text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-full">1 時間</span>
-              <span class="text-amber-900 font-black text-xs sm:text-sm">🟡 什麼時候</span>
+              <span class="bg-amber-600 text-white text-xs font-black px-2 py-0.5 rounded-full">1 時間</span>
+              <span class="text-amber-900 font-black text-xs">🟡 什麼時候</span>
             </div>
-            <div id="content-time" class="my-2 flex flex-col items-center justify-center">
+            <div id="content-time" class="my-1 flex flex-col items-center justify-center">
               <!-- JS 動態填入 -->
             </div>
-            <div id="hint-time" class="text-xs font-bold text-amber-900 bg-amber-100/90 px-2.5 py-0.5 rounded-full">🔄 點擊更換</div>
+            <div id="hint-time" class="text-[11px] sm:text-xs font-bold text-amber-900 bg-amber-100/90 px-2.5 py-0.5 rounded-full">🔄 點擊更換</div>
           </button>
 
           <div class="flex justify-around w-3/4 -mt-2 z-10 pointer-events-none">
@@ -232,15 +294,15 @@
 
         <!-- 車廂 2：🔵 人物（誰） -->
         <div class="relative flex flex-col items-center">
-          <button id="car-person" type="button" onclick="handleCarClick('person')" class="btn-3d w-full bg-sky-300 hover:bg-sky-200 border-4 border-sky-500 rounded-3xl p-3 sm:p-4 shadow-[0_6px_0_#0284C7] flex flex-col items-center justify-between min-h-[172px] sm:min-h-[200px] relative overflow-hidden">
+          <button id="car-person" type="button" onclick="handleCarClick('person')" class="btn-3d w-full bg-sky-300 hover:bg-sky-200 border-4 border-sky-500 rounded-3xl p-2.5 sm:p-3.5 shadow-[0_5px_0_#0284C7] flex flex-col items-center justify-between min-h-[144px] sm:min-h-[168px] relative overflow-hidden">
             <div class="w-full flex items-center justify-between">
-              <span class="bg-sky-600 text-white text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-full">2 人物</span>
-              <span class="text-sky-900 font-black text-xs sm:text-sm">🔵 誰</span>
+              <span class="bg-sky-600 text-white text-xs font-black px-2 py-0.5 rounded-full">2 人物</span>
+              <span class="text-sky-900 font-black text-xs">🔵 誰</span>
             </div>
-            <div id="content-person" class="my-2 flex flex-col items-center justify-center">
+            <div id="content-person" class="my-1 flex flex-col items-center justify-center">
               <!-- JS 動態填入 -->
             </div>
-            <div id="hint-person" class="text-xs font-bold text-sky-900 bg-sky-100/90 px-2.5 py-0.5 rounded-full">🔄 點擊更換</div>
+            <div id="hint-person" class="text-[11px] sm:text-xs font-bold text-sky-900 bg-sky-100/90 px-2.5 py-0.5 rounded-full">🔄 點擊更換</div>
           </button>
 
           <div class="flex justify-around w-3/4 -mt-2 z-10 pointer-events-none">
@@ -251,15 +313,15 @@
 
         <!-- 車廂 3：🟢 地點（在哪裏） -->
         <div class="relative flex flex-col items-center">
-          <button id="car-place" type="button" onclick="handleCarClick('place')" class="btn-3d w-full bg-emerald-300 hover:bg-emerald-200 border-4 border-emerald-500 rounded-3xl p-3 sm:p-4 shadow-[0_6px_0_#059669] flex flex-col items-center justify-between min-h-[172px] sm:min-h-[200px] relative overflow-hidden">
+          <button id="car-place" type="button" onclick="handleCarClick('place')" class="btn-3d w-full bg-emerald-300 hover:bg-emerald-200 border-4 border-emerald-500 rounded-3xl p-2.5 sm:p-3.5 shadow-[0_5px_0_#059669] flex flex-col items-center justify-between min-h-[144px] sm:min-h-[168px] relative overflow-hidden">
             <div class="w-full flex items-center justify-between">
-              <span class="bg-emerald-600 text-white text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-full">3 地點</span>
-              <span class="text-emerald-900 font-black text-xs sm:text-sm">🟢 在哪裏</span>
+              <span class="bg-emerald-600 text-white text-xs font-black px-2 py-0.5 rounded-full">3 地點</span>
+              <span class="text-emerald-900 font-black text-xs">🟢 在哪裏</span>
             </div>
-            <div id="content-place" class="my-2 flex flex-col items-center justify-center">
+            <div id="content-place" class="my-1 flex flex-col items-center justify-center">
               <!-- JS 動態填入 -->
             </div>
-            <div id="hint-place" class="text-xs font-bold text-emerald-900 bg-emerald-100/90 px-2.5 py-0.5 rounded-full">🔄 點擊更換</div>
+            <div id="hint-place" class="text-[11px] sm:text-xs font-bold text-emerald-900 bg-emerald-100/90 px-2.5 py-0.5 rounded-full">🔄 點擊更換</div>
           </button>
 
           <div class="flex justify-around w-3/4 -mt-2 z-10 pointer-events-none">
@@ -270,15 +332,15 @@
 
         <!-- 車廂 4：🔴 事情（做什麼） -->
         <div class="relative flex flex-col items-center">
-          <button id="car-action" type="button" onclick="handleCarClick('action')" class="btn-3d w-full bg-rose-300 hover:bg-rose-200 border-4 border-rose-500 rounded-3xl p-3 sm:p-4 shadow-[0_6px_0_#E11D48] flex flex-col items-center justify-between min-h-[172px] sm:min-h-[200px] relative overflow-hidden">
+          <button id="car-action" type="button" onclick="handleCarClick('action')" class="btn-3d w-full bg-rose-300 hover:bg-rose-200 border-4 border-rose-500 rounded-3xl p-2.5 sm:p-3.5 shadow-[0_5px_0_#E11D48] flex flex-col items-center justify-between min-h-[144px] sm:min-h-[168px] relative overflow-hidden">
             <div class="w-full flex items-center justify-between">
-              <span class="bg-rose-600 text-white text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-full">4 事情</span>
-              <span class="text-rose-900 font-black text-xs sm:text-sm">🔴 做什麼</span>
+              <span class="bg-rose-600 text-white text-xs font-black px-2 py-0.5 rounded-full">4 事情</span>
+              <span class="text-rose-900 font-black text-xs">🔴 做什麼</span>
             </div>
-            <div id="content-action" class="my-2 flex flex-col items-center justify-center">
+            <div id="content-action" class="my-1 flex flex-col items-center justify-center">
               <!-- JS 動態填入 -->
             </div>
-            <div id="hint-action" class="text-xs font-bold text-rose-900 bg-rose-100/90 px-2.5 py-0.5 rounded-full">🔄 點擊更換</div>
+            <div id="hint-action" class="text-[11px] sm:text-xs font-bold text-rose-900 bg-rose-100/90 px-2.5 py-0.5 rounded-full">🔄 點擊更換</div>
           </button>
 
           <div class="flex justify-around w-3/4 -mt-2 z-10 pointer-events-none">
@@ -293,69 +355,21 @@
       <div class="hidden lg:block railway-track w-full rounded-full mt-1"></div>
     </section>
 
-    <!-- ==================== 模式一：自由造句小火車 控制區 ==================== -->
-    <section id="mode1Controls" class="space-y-5">
-      <!-- 醒目的完整句子顯示區 -->
-      <div class="bg-white rounded-3xl border-4 border-sky-200 p-5 sm:p-6 shadow-md">
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-xs sm:text-sm font-black text-sky-600 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">📝 完整四素句</span>
-          <span id="scenarioTag" class="text-xs sm:text-sm font-bold text-slate-500">情景：公園</span>
-        </div>
-        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
-          <div id="sentenceDisplay" class="text-2xl sm:text-3xl md:text-4xl font-black leading-relaxed text-center md:text-left tracking-wide flex flex-wrap items-center justify-center md:justify-start gap-y-2">
-            <!-- JS 動態填入四色句子 -->
-          </div>
-          <button type="button" onclick="speakFullSentence()" class="btn-3d shrink-0 w-full md:w-auto bg-emerald-500 hover:bg-emerald-400 text-white font-black text-lg sm:text-xl px-6 py-3.5 rounded-2xl shadow-[0_5px_0_#047857] flex items-center justify-center gap-2">
-            <span class="text-2xl">🔊</span>
-            <span>朗讀整句</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 隨機更換造句大按鈕 -->
-      <div class="flex justify-center">
-        <button id="randomBtn" type="button" onclick="randomizeSentence()" class="btn-3d w-full sm:w-auto bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-black text-2xl sm:text-3xl px-12 py-4 rounded-3xl shadow-[0_7px_0_#C2410C] flex items-center justify-center gap-3">
-          <span>🎲</span>
-          <span>隨機更換造句</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== 模式二：火車排排坐 挑戰區 ==================== -->
-    <section id="mode2Controls" class="hidden space-y-5">
-      <!-- 挑戰說明與顏色提示開關 -->
-      <div class="bg-white/90 rounded-3xl border-4 border-sky-200 p-4 sm:p-5 shadow-md">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div id="challengePrompt" class="text-base sm:text-lg font-black text-sky-900">
-            請依序點擊下方詞卡，裝入第 1 節車廂！
-          </div>
-          <button id="colorHintBtn" type="button" onclick="toggleColorHint()" class="btn-3d text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full border-2 border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100">
-            🎨 顏色提示：<span id="colorHintStatus">關</span>
-          </button>
-        </div>
-
-        <!-- 4 張打亂的選項詞卡 -->
-        <div id="challengeCardsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+    <!-- ==================== 模式二中下方：4 張打亂順序的詞語選項卡 / 過關句子 ==================== -->
+    <section id="mode2BottomArea" class="hidden">
+      <div class="bg-white/90 rounded-3xl border-4 border-sky-200 p-3.5 sm:p-4 shadow-md">
+        <!-- 4 張打亂的選項詞卡（嚴格只有 4 張） -->
+        <div id="challengeCardsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
           <!-- JS 動態填入 4 張詞卡 -->
         </div>
 
-        <!-- 過關後的完整句子與下一題按鈕 -->
-        <div id="challengeSuccessBox" class="hidden text-center space-y-4 py-2">
-          <div class="text-2xl sm:text-3xl font-black text-emerald-600 animate-pop">
-            🎉 做得太棒了！獲得一顆大星星 ⭐
+        <!-- 過關後的完整句子顯示（純展示，必須按頂部「下一題」按鈕） -->
+        <div id="challengeSuccessBox" class="hidden text-center space-y-2 py-1 rounded-2xl">
+          <div class="text-lg sm:text-2xl font-black text-emerald-600 animate-pop">
+            🎉 太棒了！你成功排好了四素句，獲得一顆大星星 ⭐
           </div>
-          <div id="challengeSentenceDisplay" class="text-2xl sm:text-3xl font-black leading-relaxed flex flex-wrap items-center justify-center gap-y-2 bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4">
+          <div id="challengeSentenceDisplay" class="text-xl sm:text-3xl font-black leading-relaxed flex flex-wrap items-center justify-center gap-y-1.5 bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-3">
             <!-- JS 動態填入完整句子 -->
-          </div>
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
-            <button type="button" onclick="speakChallengeSentence()" class="btn-3d w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-white font-black text-lg px-6 py-3 rounded-2xl shadow-[0_5px_0_#047857] flex items-center justify-center gap-2">
-              <span>🔊</span>
-              <span>朗讀整句</span>
-            </button>
-            <button type="button" onclick="startNewChallenge()" class="btn-3d w-full sm:w-auto bg-sky-500 hover:bg-sky-400 text-white font-black text-lg px-8 py-3 rounded-2xl shadow-[0_5px_0_#0369A1] flex items-center justify-center gap-2">
-              <span>➡️</span>
-              <span>下一題</span>
-            </button>
           </div>
         </div>
       </div>
@@ -363,14 +377,14 @@
 
   </main>
 
-  <!-- ==================== 家長自訂內容彈窗 ==================== -->
+  <!-- ==================== 家長自訂詞庫彈窗 ==================== -->
   <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white rounded-3xl border-4 border-purple-300 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-pop">
       <!-- 彈窗標題 -->
       <div class="bg-purple-100 px-5 py-3.5 flex items-center justify-between border-b-2 border-purple-200">
         <h2 class="text-xl font-black text-purple-900 flex items-center gap-2">
           <span>✏️</span>
-          <span>家長自訂內容</span>
+          <span>家長自訂詞庫</span>
         </h2>
         <button type="button" onclick="closeCustomModal()" class="w-9 h-9 rounded-full bg-white hover:bg-purple-200 text-purple-900 font-black text-lg flex items-center justify-center shadow-sm">✕</button>
       </div>
@@ -378,7 +392,7 @@
       <!-- 彈窗分頁 -->
       <div class="px-4 pt-3 bg-purple-50/50 border-b border-purple-100 flex gap-2">
         <button id="customTabPerson" type="button" onclick="switchCustomTab('person')" class="flex-1 py-2 rounded-t-xl font-black text-sm border-b-4 border-purple-500 text-purple-900 bg-white">
-          🧒 新增家庭人物
+          🧒 新增人物名字
         </button>
         <button id="customTabSentence" type="button" onclick="switchCustomTab('sentence')" class="flex-1 py-2 rounded-t-xl font-black text-sm border-b-4 border-transparent text-slate-500 hover:text-purple-800">
           📝 新增完整四素句
@@ -388,10 +402,10 @@
       <!-- 彈窗內容 -->
       <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
 
-        <!-- 分頁一：新增家庭人物 -->
+        <!-- 分頁一：新增人物名字 -->
         <div id="customPanelPerson" class="space-y-3 bg-purple-50/70 p-4 rounded-2xl border-2 border-purple-100">
           <p class="text-xs sm:text-sm text-slate-600">
-            💡 加入小朋友的名字或家人稱呼（例如：「小明」、「表哥和我」），系統會自動加入家庭相關情景中。
+            💡 加入小朋友的名字或家人稱呼（例如：「小明」、「表哥和我」），系統會自動加入家庭日常情景中。
           </p>
           <div class="grid grid-cols-3 gap-2">
             <div class="col-span-1">
@@ -424,7 +438,7 @@
         <!-- 分頁二：新增完整四素句 -->
         <div id="customPanelSentence" class="hidden space-y-3 bg-purple-50/70 p-4 rounded-2xl border-2 border-purple-100">
           <p class="text-xs sm:text-sm text-slate-600">
-            💡 自行輸入一組完整的四素句（時間＋人物＋地點＋事情），讓小朋友練習貼近自己生活的句子。
+            💡 自行輸入一組完整且合乎邏輯的四素句（時間＋人物＋地點＋事情），讓小朋友練習貼近自己生活的句子。
           </p>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
@@ -451,6 +465,7 @@
           </div>
         </div>
 
+        <!-- 錯誤提示 -->
         <div id="customFormError" class="text-xs font-bold text-rose-600 hidden px-1"></div>
 
         <!-- 已新增的自訂內容清單與恢復預設按鈕 -->
@@ -472,7 +487,7 @@
   <!-- ==================== 核心邏輯 Script ==================== -->
   <script>
     // ==========================================
-    // 1. 14 個嚴格驗證的合理情景邏輯庫 (SCENARIOS)
+    // 1. 14 個嚴格驗證的合理情景邏輯引擎 (Make Sense Engine)
     //    每個情景內任意「時間 × 人物 × 地點 × 事情」皆 100% 合理
     // ==========================================
     const BASE_SCENARIOS = [
@@ -481,7 +496,7 @@
         name: '公園',
         allowFamilyPerson: true,
         times: [{ t: '星期天', e: '📅' }, { t: '下午', e: '🌤️' }, { t: '放學後', e: '🎒' }, { t: '假期時', e: '🎈' }],
-        people: [{ t: '爸爸和我', e: '👨🧒' }, { t: '媽媽和我', e: '👩🧒' }, { t: '哥哥和我', e: '👦🧒' }, { t: '我們一家人', e: '👨‍👩‍👧‍👦' }],
+        people: [{ t: '哥哥和我', e: '👦🧒' }, { t: '爸爸和我', e: '👨🧒' }, { t: '媽媽和我', e: '👩🧒' }, { t: '我們一家人', e: '👨‍👩‍👧‍👦' }],
         place: { t: '在公園', e: '🌳' },
         actions: [{ t: '踏單車', e: '🚲' }, { t: '盪鞦韆', e: '🛝' }, { t: '散步', e: '🚶' }, { t: '踢足球', e: '⚽' }, { t: '放風箏', e: '🪁' }]
       },
@@ -514,7 +529,7 @@
       },
       {
         id: 'home_morning',
-        name: '家裏（早上）',
+        name: '家裏（早晨）',
         allowFamilyPerson: true,
         times: [{ t: '早上', e: '🌅' }, { t: '每天早上', e: '⏰' }, { t: '起床後', e: '🛏️' }],
         people: [{ t: '我', e: '🧒' }, { t: '弟弟和我', e: '👦🧒' }, { t: '爸爸和我', e: '👨🧒' }, { t: '媽媽和我', e: '👩🧒' }],
@@ -616,13 +631,13 @@
     // 2. 應用程式狀態與 localStorage
     // ==========================================
     let state = {
-      mode: 'free', // 'free' | 'challenge'
-      lang: 'zh-HK', // 'zh-HK' | 'zh-CN'
+      mode: 'free',     // 'free' | 'challenge'
+      lang: 'zh-HK',    // 'zh-HK' | 'zh-CN'
       muted: false,
       colorHint: false,
       stars: 0,
       isAnimating: false,
-      // 模式一目前狀態（以索引追蹤，確保循環切換 100% 可靠）
+      // 模式一狀態
       scenarioIdx: 0,
       timeIdx: 0,
       personIdx: 0,
@@ -774,7 +789,7 @@
       },
       fanfare() {
         [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
-          playTone(n, 'triangle', 0.22, i * 0.1, 0.15);
+          playTone(n, 'triangle', 0.24, i * 0.1, 0.15);
         });
       }
     };
@@ -799,12 +814,9 @@
       highlightTimers.forEach(id => clearTimeout(id));
       highlightTimers = [];
       ORDER.forEach(cat => {
-        const carEl = document.getElementById(`car-${cat}`);
-        if (carEl) carEl.classList.remove('speaking-car');
-        const wordEl = document.getElementById(`word-${cat}`);
-        if (wordEl) wordEl.classList.remove('speaking-word');
-        const cWordEl = document.getElementById(`cword-${cat}`);
-        if (cWordEl) cWordEl.classList.remove('speaking-word');
+        document.getElementById(`car-${cat}`)?.classList.remove('speaking-car');
+        document.getElementById(`word-${cat}`)?.classList.remove('speaking-word');
+        document.getElementById(`cword-${cat}`)?.classList.remove('speaking-word');
       });
     }
 
@@ -910,7 +922,7 @@
       document.getElementById('feedbackIcon').textContent = icon;
       document.getElementById('feedbackText').textContent = text;
 
-      pill.className = 'inline-flex items-center gap-2 px-5 py-2 rounded-full font-bold text-sm sm:text-base shadow-sm transition-all border-2 ';
+      pill.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-bold text-xs sm:text-sm shadow-sm transition-all border-2 ';
       if (style === 'error') {
         pill.className += 'bg-rose-100 border-rose-300 text-rose-800 animate-shake';
       } else if (style === 'success') {
@@ -928,31 +940,41 @@
 
       const tab1 = document.getElementById('tabMode1');
       const tab2 = document.getElementById('tabMode2');
-      const mode1El = document.getElementById('mode1Controls');
-      const mode2El = document.getElementById('mode2Controls');
+      const mode1Top = document.getElementById('mode1TopBar');
+      const mode2Top = document.getElementById('mode2TopBar');
+      const mode2Bottom = document.getElementById('mode2BottomArea');
 
       if (newMode === 'free') {
-        tab1.className = 'flex-1 sm:flex-none px-4 sm:px-7 py-2.5 rounded-2xl font-black text-base sm:text-lg transition-all flex items-center justify-center gap-2 bg-amber-400 text-amber-950 shadow-sm';
-        tab2.className = 'flex-1 sm:flex-none px-4 sm:px-7 py-2.5 rounded-2xl font-black text-base sm:text-lg transition-all flex items-center justify-center gap-2 text-slate-500 hover:bg-slate-100';
-        mode1El.classList.remove('hidden');
-        mode2El.classList.add('hidden');
+        tab1.className = 'flex-1 sm:flex-none px-3.5 sm:px-5 py-1.5 rounded-xl font-black text-sm sm:text-base transition-all flex items-center justify-center gap-1.5 bg-amber-400 text-amber-950 shadow-sm';
+        tab2.className = 'flex-1 sm:flex-none px-3.5 sm:px-5 py-1.5 rounded-xl font-black text-sm sm:text-base transition-all flex items-center justify-center gap-1.5 text-slate-500 hover:bg-white';
+        mode1Top.classList.remove('hidden');
+        mode2Top.classList.add('hidden');
+        mode2Bottom.classList.add('hidden');
         ORDER.forEach(cat => {
-          document.getElementById(`car-${cat}`).classList.remove('opacity-60', 'ring-4', 'ring-white');
+          const car = document.getElementById(`car-${cat}`);
+          car.classList.remove('opacity-65', 'ring-4', 'ring-white', 'cursor-default');
+          car.classList.add('cursor-pointer');
         });
         document.getElementById('trainCarsGrid').classList.remove('animate-chug');
         renderFreeTrain();
-        setFeedback('點擊任何一節車廂可以更換詞語，或按下方按鈕隨機更換造句！', '💡');
+        setFeedback('點擊任何一節車廂即可更換詞語', '💡');
       } else {
-        tab2.className = 'flex-1 sm:flex-none px-4 sm:px-7 py-2.5 rounded-2xl font-black text-base sm:text-lg transition-all flex items-center justify-center gap-2 bg-sky-400 text-sky-950 shadow-sm';
-        tab1.className = 'flex-1 sm:flex-none px-4 sm:px-7 py-2.5 rounded-2xl font-black text-base sm:text-lg transition-all flex items-center justify-center gap-2 text-slate-500 hover:bg-slate-100';
-        mode1El.classList.add('hidden');
-        mode2El.classList.remove('hidden');
+        tab2.className = 'flex-1 sm:flex-none px-3.5 sm:px-5 py-1.5 rounded-xl font-black text-sm sm:text-base transition-all flex items-center justify-center gap-1.5 bg-sky-400 text-sky-950 shadow-sm';
+        tab1.className = 'flex-1 sm:flex-none px-3.5 sm:px-5 py-1.5 rounded-xl font-black text-sm sm:text-base transition-all flex items-center justify-center gap-1.5 text-slate-500 hover:bg-white';
+        mode1Top.classList.add('hidden');
+        mode2Top.classList.remove('hidden');
+        mode2Bottom.classList.remove('hidden');
+        ORDER.forEach(cat => {
+          const car = document.getElementById(`car-${cat}`);
+          car.classList.remove('cursor-pointer');
+          car.classList.add('cursor-default');
+        });
         startNewChallenge();
       }
     }
 
     // ==========================================
-    // 6. 模式一：自由造句小火車（單節可靠更換 + 隨機更換）
+    // 6. 模式一：自由造句小火車
     // ==========================================
     function renderFreeTrain() {
       const s = getCurrentFreeSentence();
@@ -960,7 +982,7 @@
       ORDER.forEach(cat => {
         const item = s[cat];
         document.getElementById(`content-${cat}`).innerHTML = `
-          <div class="text-5xl sm:text-6xl mb-1.5 leading-none">${item.e}</div>
+          <div class="text-5xl sm:text-6xl mb-1 leading-none">${item.e}</div>
           <div class="text-xl sm:text-2xl font-black tracking-wide text-slate-900">${item.t}</div>
         `;
         document.getElementById(`hint-${cat}`).textContent = '🔄 點擊更換';
@@ -978,114 +1000,108 @@
     }
 
     function handleCarClick(cat) {
-      if (state.isAnimating) return;
+      if (state.isAnimating || state.mode !== 'free') return;
 
-      if (state.mode === 'free') {
-        clearHighlights();
-        const all = getAllScenarios();
-        if (state.scenarioIdx >= all.length) state.scenarioIdx = 0;
-        const sc = all[state.scenarioIdx];
-        const people = getScenarioPeople(sc);
+      clearHighlights();
+      const all = getAllScenarios();
+      if (state.scenarioIdx >= all.length) state.scenarioIdx = 0;
+      const sc = all[state.scenarioIdx];
+      const people = getScenarioPeople(sc);
 
-        if (cat === 'time') {
-          state.timeIdx = (state.timeIdx + 1) % sc.times.length;
-          renderFreeTrain();
-          popCar('time');
-          SoundFX.pop();
-          const s = getCurrentFreeSentence();
-          setFeedback(`已更換時間為「${s.time.t}」！`, '🟡');
-          speakText(s.time.t);
-        } else if (cat === 'person') {
-          state.personIdx = (state.personIdx + 1) % people.length;
-          renderFreeTrain();
-          popCar('person');
-          SoundFX.pop();
-          const s = getCurrentFreeSentence();
-          setFeedback(`已更換人物為「${s.person.t}」！`, '🔵');
-          speakText(s.person.t);
-        } else if (cat === 'place') {
-          // 切換至下一個情景，並同步更新為新情景的合理時間、人物與事情
-          state.scenarioIdx = (state.scenarioIdx + 1) % all.length;
-          state.timeIdx = 0;
-          state.personIdx = 0;
-          state.actionIdx = 0;
-          renderFreeTrain();
-          ORDER.forEach(c => popCar(c));
-          SoundFX.pop();
-          const s = getCurrentFreeSentence();
-          setFeedback(`已切換地點為「${s.place.t}」，並自動配對了合適的詞語！`, '🟢', 'success');
-          speakText(s.place.t);
-        } else if (cat === 'action') {
-          state.actionIdx = (state.actionIdx + 1) % sc.actions.length;
-          renderFreeTrain();
-          popCar('action');
-          SoundFX.pop();
-          const s = getCurrentFreeSentence();
-          setFeedback(`已更換事情為「${s.action.t}」！`, '🔴');
-          speakText(s.action.t);
-        }
-      } else {
-        // 模式二：點擊已裝好的車廂可朗讀該詞語
-        const placed = state.challenge.placed[cat];
-        if (placed) {
-          SoundFX.pop();
-          speakText(placed.t);
-        }
+      if (cat === 'time') {
+        state.timeIdx = (state.timeIdx + 1) % sc.times.length;
+        renderFreeTrain();
+        popCar('time');
+        SoundFX.pop();
+        const s = getCurrentFreeSentence();
+        setFeedback(`已更換時間為「${s.time.t}」！`, '🟡');
+        speakText(s.time.t);
+      } else if (cat === 'person') {
+        state.personIdx = (state.personIdx + 1) % people.length;
+        renderFreeTrain();
+        popCar('person');
+        SoundFX.pop();
+        const s = getCurrentFreeSentence();
+        setFeedback(`已更換人物為「${s.person.t}」！`, '🔵');
+        speakText(s.person.t);
+      } else if (cat === 'place') {
+        // 切換至下一個情景，並同步更新為該情景的合理時間、人物與事情
+        state.scenarioIdx = (state.scenarioIdx + 1) % all.length;
+        state.timeIdx = 0;
+        state.personIdx = 0;
+        state.actionIdx = 0;
+        renderFreeTrain();
+        ORDER.forEach(c => popCar(c));
+        SoundFX.pop();
+        const s = getCurrentFreeSentence();
+        setFeedback(`已切換地點為「${s.place.t}」，並自動配對了合適的詞語！`, '🟢', 'success');
+        speakText(s.place.t);
+      } else if (cat === 'action') {
+        state.actionIdx = (state.actionIdx + 1) % sc.actions.length;
+        renderFreeTrain();
+        popCar('action');
+        SoundFX.pop();
+        const s = getCurrentFreeSentence();
+        setFeedback(`已更換事情為「${s.action.t}」！`, '🔴');
+        speakText(s.action.t);
       }
     }
 
     function randomizeSentence() {
       if (state.isAnimating) return;
-      state.isAnimating = true;
       clearHighlights();
       SoundFX.whistle();
 
       const all = getAllScenarios();
-      const prevKey = `${state.scenarioIdx}-${state.timeIdx}-${state.personIdx}-${state.actionIdx}`;
+      const prevString = buildSentenceString(getCurrentFreeSentence());
 
-      // 確保必定抽出與目前不同的情景或組合
-      let nextScenarioIdx = state.scenarioIdx;
-      if (all.length > 1) {
-        while (nextScenarioIdx === state.scenarioIdx) {
-          nextScenarioIdx = Math.floor(Math.random() * all.length);
-        }
-      }
+      // 確保抽出的組合與目前不同
+      let attempts = 0;
+      let nextScIdx = state.scenarioIdx;
+      let nextT = 0, nextP = 0, nextA = 0;
 
-      const nextSc = all[nextScenarioIdx];
-      const nextPeople = getScenarioPeople(nextSc);
-      let nextTimeIdx = Math.floor(Math.random() * nextSc.times.length);
-      let nextPersonIdx = Math.floor(Math.random() * nextPeople.length);
-      let nextActionIdx = Math.floor(Math.random() * nextSc.actions.length);
+      do {
+        nextScIdx = Math.floor(Math.random() * all.length);
+        const sc = all[nextScIdx];
+        const people = getScenarioPeople(sc);
+        nextT = Math.floor(Math.random() * sc.times.length);
+        nextP = Math.floor(Math.random() * people.length);
+        nextA = Math.floor(Math.random() * sc.actions.length);
+        attempts++;
+      } while (
+        attempts < 20 &&
+        `${all[nextScIdx].times[nextT].t}，${getScenarioPeople(all[nextScIdx])[nextP].t}${all[nextScIdx].place.t}${all[nextScIdx].actions[nextA].t}。` === prevString
+      );
 
-      // 若只有單一情景時確保組合不同
-      if (`${nextScenarioIdx}-${nextTimeIdx}-${nextPersonIdx}-${nextActionIdx}` === prevKey && nextSc.actions.length > 1) {
-        nextActionIdx = (nextActionIdx + 1) % nextSc.actions.length;
-      }
+      state.scenarioIdx = nextScIdx;
+      state.timeIdx = nextT;
+      state.personIdx = nextP;
+      state.actionIdx = nextA;
 
-      const grid = document.getElementById('trainCarsGrid');
-      grid.classList.add('animate-chug');
+      renderFreeTrain();
+      ORDER.forEach(cat => popCar(cat));
 
-      setTimeout(() => {
-        state.scenarioIdx = nextScenarioIdx;
-        state.timeIdx = nextTimeIdx;
-        state.personIdx = nextPersonIdx;
-        state.actionIdx = nextActionIdx;
-
-        renderFreeTrain();
-        grid.classList.remove('animate-chug');
-        ORDER.forEach(cat => popCar(cat));
-        state.isAnimating = false;
-
-        const s = getCurrentFreeSentence();
-        setFeedback('已隨機更換新句子，一起大聲朗讀吧！', '✨', 'success');
-        highlightSequence('word');
-        speakText(buildSentenceString(s));
-      }, 360);
+      const s = getCurrentFreeSentence();
+      setFeedback(`已隨機更換為「${s.scenarioName}」情景的四素句！`, '🚂', 'success');
+      speakText(buildSentenceString(s));
     }
 
     // ==========================================
     // 7. 模式二：火車排排坐（順序挑戰）
     // ==========================================
+    function generateRandomScenarioSentence() {
+      const all = getAllScenarios();
+      const sc = all[Math.floor(Math.random() * all.length)];
+      const people = getScenarioPeople(sc);
+      return {
+        scenarioName: sc.name,
+        time: sc.times[Math.floor(Math.random() * sc.times.length)],
+        person: people[Math.floor(Math.random() * people.length)],
+        place: sc.place,
+        action: sc.actions[Math.floor(Math.random() * sc.actions.length)]
+      };
+    }
+
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -1095,175 +1111,265 @@
       return copy;
     }
 
-    function generateRandomLogicalSentence() {
-      const all = getAllScenarios();
-      const sc = all[Math.floor(Math.random() * all.length)];
-      const people = getScenarioPeople(sc);
-      return {
-        time: sc.times[Math.floor(Math.random() * sc.times.length)],
-        person: people[Math.floor(Math.random() * people.length)],
-        place: sc.place,
-        action: sc.actions[Math.floor(Math.random() * sc.actions.length)]
-      };
-    }
-
     function startNewChallenge() {
-      SoundFX.pop();
       clearHighlights();
-      const target = generateRandomLogicalSentence();
-      const options = shuffleArray(
-        ORDER.map(cat => ({ cat, item: target[cat], used: false }))
-      );
+      SoundFX.pop();
+      document.getElementById('trainCarsGrid').classList.remove('animate-chug');
+      document.getElementById('nextChallengeBtn').classList.remove('animate-next-glow');
+      document.getElementById('challengeSpeakBtn').disabled = true;
+
+      // 確保新題目與上一題不同
+      const prevStr = state.challenge.target ? buildSentenceString(state.challenge.target) : '';
+      let target = generateRandomScenarioSentence();
+      let tries = 0;
+      while (tries < 15 && buildSentenceString(target) === prevStr) {
+        target = generateRandomScenarioSentence();
+        tries++;
+      }
+
+      const rawOptions = ORDER.map(cat => ({
+        category: cat,
+        item: target[cat],
+        used: false
+      }));
 
       state.challenge = {
         target,
-        options,
+        options: shuffleArray(rawOptions),
         placed: { time: null, person: null, place: null, action: null },
         stepIndex: 0,
         completed: false
       };
 
-      document.getElementById('challengeSuccessBox').classList.add('hidden');
       document.getElementById('challengeCardsGrid').classList.remove('hidden');
-      document.getElementById('trainCarsGrid').classList.remove('animate-chug');
+      document.getElementById('challengeSuccessBox').classList.add('hidden');
 
       renderChallengeUI();
+      setFeedback('請依順序點選下方詞卡：先找出「什麼時候」吧！', '🟡');
     }
 
-    function renderChallengeUI() {
-      const stepIdx = state.challenge.stepIndex;
-      const expectedCat = ORDER[stepIdx];
+    function resetCurrentChallenge() {
+      if (!state.challenge.target) return;
+      clearHighlights();
+      SoundFX.pop();
+      document.getElementById('trainCarsGrid').classList.remove('animate-chug');
+      document.getElementById('nextChallengeBtn').classList.remove('animate-next-glow');
+      document.getElementById('challengeSpeakBtn').disabled = true;
 
-      // 渲染上方 4 節車廂
-      ORDER.forEach((cat, idx) => {
-        const placedItem = state.challenge.placed[cat];
-        const contentEl = document.getElementById(`content-${cat}`);
-        const hintEl = document.getElementById(`hint-${cat}`);
-        const carEl = document.getElementById(`car-${cat}`);
+      state.challenge.placed = { time: null, person: null, place: null, action: null };
+      state.challenge.stepIndex = 0;
+      state.challenge.completed = false;
+      state.challenge.options.forEach(opt => opt.used = false);
+      state.challenge.options = shuffleArray(state.challenge.options);
 
-        if (placedItem) {
-          contentEl.innerHTML = `
-            <div class="text-5xl sm:text-6xl mb-1.5 leading-none">${placedItem.e}</div>
-            <div class="text-xl sm:text-2xl font-black tracking-wide text-slate-900">${placedItem.t}</div>
-          `;
-          hintEl.textContent = '✅ 已裝好';
-          carEl.classList.remove('opacity-60', 'ring-4', 'ring-white');
-        } else {
-          const isCurrent = !state.challenge.completed && idx === stepIdx;
-          contentEl.innerHTML = `
-            <div class="text-4xl sm:text-5xl mb-1 opacity-55">${isCurrent ? '❓' : '⬜'}</div>
-            <div class="text-base sm:text-lg font-black opacity-75">${CATEGORY_META[cat].question}</div>
-          `;
-          hintEl.textContent = isCurrent ? '👆 請裝入這裏' : '等待中';
-          if (isCurrent) {
-            carEl.classList.remove('opacity-60');
-            carEl.classList.add('ring-4', 'ring-white');
-          } else {
-            carEl.classList.add('opacity-60');
-            carEl.classList.remove('ring-4', 'ring-white');
-          }
-        }
-      });
+      document.getElementById('challengeCardsGrid').classList.remove('hidden');
+      document.getElementById('challengeSuccessBox').classList.add('hidden');
 
-      // 更新提示文字
-      if (!state.challenge.completed && expectedCat) {
-        const meta = CATEGORY_META[expectedCat];
-        const promptText = `第 ${stepIdx + 1} 格：請找出「${meta.label}（${meta.question}）」的詞卡！`;
-        document.getElementById('challengePrompt').textContent = promptText;
-        setFeedback(promptText, meta.icon);
-      }
-
-      // 渲染下方 4 張打亂的選項詞卡
-      const grid = document.getElementById('challengeCardsGrid');
-      grid.innerHTML = '';
-      state.challenge.options.forEach((opt, idx) => {
-        const btn = document.createElement('button');
-        btn.id = `optCard-${idx}`;
-        btn.type = 'button';
-
-        if (opt.used) {
-          btn.className = 'rounded-2xl border-4 border-dashed border-slate-200 bg-slate-50/70 p-4 min-h-[118px] flex flex-col items-center justify-center opacity-40 cursor-default';
-          btn.disabled = true;
-          btn.innerHTML = `<span class="text-2xl">✅</span>`;
-        } else {
-          const colorCls = state.colorHint
-            ? CATEGORY_META[opt.cat].borderClass
-            : 'border-slate-300 bg-white hover:border-sky-400 hover:bg-sky-50';
-          btn.className = `btn-3d rounded-2xl border-4 ${colorCls} p-4 min-h-[118px] shadow-[0_5px_0_rgba(148,163,184,0.65)] flex flex-col items-center justify-center gap-1.5`;
-          btn.onclick = () => handleChallengeOptionClick(idx);
-          btn.innerHTML = `
-            <div class="text-4xl sm:text-5xl leading-none">${opt.item.e}</div>
-            <div class="text-lg sm:text-xl font-black text-slate-800">${opt.item.t}</div>
-          `;
-        }
-        grid.appendChild(btn);
-      });
-    }
-
-    function handleChallengeOptionClick(optionIndex) {
-      if (state.challenge.completed) return;
-      const opt = state.challenge.options[optionIndex];
-      if (!opt || opt.used) return;
-
-      const stepIdx = state.challenge.stepIndex;
-      const expectedCat = ORDER[stepIdx];
-
-      if (opt.cat === expectedCat) {
-        // 答對了
-        opt.used = true;
-        state.challenge.placed[expectedCat] = opt.item;
-        state.challenge.stepIndex++;
-        popCar(expectedCat);
-
-        if (state.challenge.stepIndex >= ORDER.length) {
-          // 全部 4 格裝好，過關慶祝！
-          state.challenge.completed = true;
-          state.stars++;
-          saveStars();
-
-          renderChallengeUI();
-          document.getElementById('challengeCardsGrid').classList.add('hidden');
-          document.getElementById('challengeSuccessBox').classList.remove('hidden');
-          document.getElementById('challengeSentenceDisplay').innerHTML = buildSentenceHTML(state.challenge.target, 'cword');
-          document.getElementById('trainCarsGrid').classList.add('animate-chug');
-
-          SoundFX.fanfare();
-          launchConfetti();
-          setFeedback('太棒了！四素句小火車成功出發！', '🎉', 'success');
-
-          setTimeout(() => {
-            highlightSequence('cword');
-            speakText(buildSentenceString(state.challenge.target));
-          }, 420);
-        } else {
-          SoundFX.correct();
-          speakText(opt.item.t);
-          renderChallengeUI();
-        }
-      } else {
-        // 答錯了，溫柔書面語提示
-        SoundFX.wrong();
-        const cardEl = document.getElementById(`optCard-${optionIndex}`);
-        cardEl.classList.remove('animate-shake');
-        void cardEl.offsetWidth;
-        cardEl.classList.add('animate-shake');
-
-        const meta = CATEGORY_META[expectedCat];
-        const hintMsg = `再試一次！第 ${stepIdx + 1} 格要放「${meta.label}（${meta.question}）」喔！`;
-        setFeedback(hintMsg, '🤔', 'error');
-        speakText(hintMsg);
-      }
+      renderChallengeUI();
+      setFeedback('已重新排列詞卡！請先找出「什麼時候」吧！', '🟡');
     }
 
     function toggleColorHint() {
       SoundFX.pop();
       state.colorHint = !state.colorHint;
       document.getElementById('colorHintStatus').textContent = state.colorHint ? '開' : '關';
-      renderChallengeUI();
+      if (state.mode === 'challenge') {
+        renderChallengeUI();
+      }
+    }
+
+    function renderChallengeUI() {
+      const ch = state.challenge;
+      const currentExpectedCat = ORDER[ch.stepIndex];
+
+      // 1. 渲染 4 個車廂插槽
+      ORDER.forEach((cat, idx) => {
+        const carEl = document.getElementById(`car-${cat}`);
+        const contentEl = document.getElementById(`content-${cat}`);
+        const hintEl = document.getElementById(`hint-${cat}`);
+        const placedItem = ch.placed[cat];
+
+        if (placedItem) {
+          carEl.classList.remove('opacity-65', 'ring-4', 'ring-white');
+          contentEl.innerHTML = `
+            <div class="text-5xl sm:text-6xl mb-1 leading-none">${placedItem.e}</div>
+            <div class="text-xl sm:text-2xl font-black tracking-wide text-slate-900">${placedItem.t}</div>
+          `;
+          hintEl.textContent = '✅ 已裝上';
+        } else if (idx === ch.stepIndex) {
+          carEl.classList.remove('opacity-65');
+          carEl.classList.add('ring-4', 'ring-white');
+          contentEl.innerHTML = `
+            <div class="text-4xl sm:text-5xl mb-1 opacity-80">❓</div>
+            <div class="text-sm sm:text-base font-black text-slate-800 bg-white/75 px-2.5 py-0.5 rounded-full">等待裝上</div>
+          `;
+          hintEl.textContent = `請找「${CATEGORY_META[cat].question}」`;
+        } else {
+          carEl.classList.add('opacity-65');
+          carEl.classList.remove('ring-4', 'ring-white');
+          contentEl.innerHTML = `
+            <div class="text-3xl sm:text-4xl mb-1 opacity-50">⬜</div>
+            <div class="text-xs sm:text-sm font-bold text-slate-700">第 ${idx + 1} 節</div>
+          `;
+          hintEl.textContent = CATEGORY_META[cat].question;
+        }
+      });
+
+      // 2. 渲染下方 4 張打亂的選項詞卡
+      const grid = document.getElementById('challengeCardsGrid');
+      grid.innerHTML = '';
+
+      ch.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `opt-card-${idx}`;
+
+        if (opt.used) {
+          btn.disabled = true;
+          btn.className = 'rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-3 min-h-[96px] flex flex-col items-center justify-center opacity-40';
+          btn.innerHTML = `<span class="text-2xl">✅</span><span class="text-xs font-bold text-slate-400 mt-1">已裝上</span>`;
+        } else {
+          const colorCls = state.colorHint
+            ? CATEGORY_META[opt.category].borderClass
+            : 'border-slate-300 bg-white hover:border-sky-400 hover:bg-sky-50';
+          btn.className = `btn-3d rounded-2xl border-4 ${colorCls} p-3 min-h-[96px] shadow-[0_4px_0_rgba(148,163,184,0.65)] flex flex-col items-center justify-center gap-1 cursor-pointer`;
+          btn.onclick = () => handleChallengeOptionClick(idx);
+          btn.innerHTML = `
+            <div class="text-3xl sm:text-4xl leading-none">${opt.item.e}</div>
+            <div class="text-base sm:text-lg font-black text-slate-800">${opt.item.t}</div>
+          `;
+        }
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleChallengeOptionClick(optIdx) {
+      const ch = state.challenge;
+      if (ch.completed) return;
+
+      const opt = ch.options[optIdx];
+      if (!opt || opt.used) return;
+
+      const expectedCat = ORDER[ch.stepIndex];
+
+      if (opt.category === expectedCat) {
+        // 答對了！
+        opt.used = true;
+        ch.placed[expectedCat] = opt.item;
+        ch.stepIndex++;
+
+        SoundFX.correct();
+        renderChallengeUI();
+        popCar(expectedCat);
+
+        if (ch.stepIndex >= ORDER.length) {
+          // 全部 4 節排好，過關慶祝！
+          ch.completed = true;
+          state.stars += 1;
+          saveStars();
+
+          document.getElementById('challengeCardsGrid').classList.add('hidden');
+          document.getElementById('challengeSuccessBox').classList.remove('hidden');
+          document.getElementById('challengeSentenceDisplay').innerHTML = buildSentenceHTML(ch.target, 'cword');
+          document.getElementById('challengeSpeakBtn').disabled = false;
+          document.getElementById('trainCarsGrid').classList.add('animate-chug');
+          document.getElementById('nextChallengeBtn').classList.add('animate-next-glow');
+
+          SoundFX.fanfare();
+          launchConfetti();
+          setFeedback('太棒了！四素句排得完全正確，小火車開動了！', '🎉', 'success');
+
+          setTimeout(() => {
+            highlightSequence('cword');
+            speakText(`太棒了！${buildSentenceString(ch.target)}`);
+          }, 350);
+        } else {
+          // 提示下一個要素
+          const nextCat = ORDER[ch.stepIndex];
+          const nextMeta = CATEGORY_META[nextCat];
+          speakText(opt.item.t);
+          setFeedback(`答對了！接著請找出「${nextMeta.question}」（${nextMeta.label}）！`, nextMeta.icon, 'success');
+        }
+      } else {
+        // 答錯了，給予溫和書面語提示與搖晃動畫
+        SoundFX.wrong();
+        const cardEl = document.getElementById(`opt-card-${optIdx}`);
+        if (cardEl) {
+          cardEl.classList.remove('animate-shake');
+          void cardEl.offsetWidth;
+          cardEl.classList.add('animate-shake');
+        }
+        const expectedMeta = CATEGORY_META[expectedCat];
+        const msg = `請先找出「${expectedMeta.question}」喔！`;
+        setFeedback(msg, '🤔', 'error');
+        speakText(msg);
+      }
     }
 
     // ==========================================
-    // 8. 家長自訂內容彈窗
+    // 8. 五彩紙屑慶祝動畫 (Canvas)
+    // ==========================================
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#F59E0B', '#0EA5E9', '#10B981', '#F43F5E', '#A855F7', '#FACC15'];
+      confettiParticles = [];
+
+      for (let i = 0; i < 90; i++) {
+        confettiParticles.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 140,
+          w: 8 + Math.random() * 8,
+          h: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 5,
+          vy: 3 + Math.random() * 5,
+          rot: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 12
+        });
+      }
+
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+      function renderConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = 0;
+
+        confettiParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.rotSpeed;
+          p.vy += 0.08;
+
+          if (p.y < canvas.height + 30) {
+            alive++;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+        });
+
+        if (alive > 0) {
+          confettiAnimId = requestAnimationFrame(renderConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      renderConfetti();
+    }
+
+    // ==========================================
+    // 9. 家長自訂詞庫彈窗邏輯
     // ==========================================
     function openCustomModal() {
       SoundFX.pop();
@@ -1278,8 +1384,10 @@
     }
 
     function switchCustomTab(tab) {
+      SoundFX.pop();
       state.customTab = tab;
       document.getElementById('customFormError').classList.add('hidden');
+
       const tabP = document.getElementById('customTabPerson');
       const tabS = document.getElementById('customTabSentence');
       const panelP = document.getElementById('customPanelPerson');
@@ -1299,26 +1407,33 @@
     }
 
     function pickPersonEmoji(emoji) {
+      SoundFX.pop();
       document.getElementById('customPersonEmoji').value = emoji;
     }
 
-    function addCustomPerson() {
-      const e = (document.getElementById('customPersonEmoji').value || '🧒').trim();
-      const t = document.getElementById('customPersonText').value.trim();
+    function showCustomError(msg) {
       const errEl = document.getElementById('customFormError');
+      errEl.textContent = `⚠️ ${msg}`;
+      errEl.classList.remove('hidden');
+    }
 
-      if (!t) {
-        errEl.textContent = '請輸入人物名稱！';
-        errEl.classList.remove('hidden');
+    function addCustomPerson() {
+      const emoji = document.getElementById('customPersonEmoji').value.trim() || '🧒';
+      const text = document.getElementById('customPersonText').value.trim();
+
+      if (!text) {
+        showCustomError('請輸入人物名稱！');
         return;
       }
-      errEl.classList.add('hidden');
 
-      state.customPersons.push({ t, e });
+      document.getElementById('customFormError').classList.add('hidden');
+      state.customPersons.push({ t: text, e: emoji });
       saveCustomData();
+
       document.getElementById('customPersonText').value = '';
       SoundFX.correct();
       renderCustomItemsList();
+      setFeedback(`已新增家庭人物「${text}」！`, '✨', 'success');
     }
 
     function addCustomSentence() {
@@ -1326,19 +1441,18 @@
       const person = document.getElementById('csPerson').value.trim();
       let place = document.getElementById('csPlace').value.trim();
       const action = document.getElementById('csAction').value.trim();
-      const errEl = document.getElementById('customFormError');
 
       if (!time || !person || !place || !action) {
-        errEl.textContent = '請填寫完整的時間、人物、地點及事情！';
-        errEl.classList.remove('hidden');
+        showCustomError('請完整填寫時間、人物、地點和事情四個欄位！');
         return;
       }
-      errEl.classList.add('hidden');
 
+      // 若地點未以「在」開頭，自動補上「在」字讓句子順口
       if (!place.startsWith('在')) {
         place = '在' + place;
       }
 
+      document.getElementById('customFormError').classList.add('hidden');
       state.customSentences.push({ time, person, place, action });
       saveCustomData();
 
@@ -1346,37 +1460,43 @@
       document.getElementById('csPerson').value = '';
       document.getElementById('csPlace').value = '';
       document.getElementById('csAction').value = '';
+
       SoundFX.correct();
       renderCustomItemsList();
+      setFeedback('已新增自訂四素句！', '📝', 'success');
     }
 
     function deleteCustomPerson(idx) {
+      SoundFX.pop();
       state.customPersons.splice(idx, 1);
       saveCustomData();
-      SoundFX.pop();
       renderCustomItemsList();
       if (state.mode === 'free') renderFreeTrain();
     }
 
     function deleteCustomSentence(idx) {
+      SoundFX.pop();
       state.customSentences.splice(idx, 1);
       saveCustomData();
-      SoundFX.pop();
+      if (state.scenarioIdx >= getAllScenarios().length) {
+        state.scenarioIdx = 0;
+      }
       renderCustomItemsList();
       if (state.mode === 'free') renderFreeTrain();
     }
 
     function resetCustomData() {
+      SoundFX.pop();
       state.customPersons = [];
       state.customSentences = [];
+      saveCustomData();
       state.scenarioIdx = 0;
       state.timeIdx = 0;
       state.personIdx = 0;
       state.actionIdx = 0;
-      saveCustomData();
-      SoundFX.pop();
       renderCustomItemsList();
       if (state.mode === 'free') renderFreeTrain();
+      setFeedback('已恢復預設詞庫！', '🔄');
     }
 
     function renderCustomItemsList() {
@@ -1384,104 +1504,52 @@
       container.innerHTML = '';
 
       if (state.customPersons.length === 0 && state.customSentences.length === 0) {
-        container.innerHTML = '<div class="text-center text-sm text-slate-400 py-3">暫時沒有自訂內容</div>';
+        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">尚未新增任何自訂內容</div>`;
         return;
       }
 
       state.customPersons.forEach((p, idx) => {
         const row = document.createElement('div');
-        row.className = 'flex items-center justify-between bg-sky-50 border border-sky-200 rounded-xl px-3 py-2';
+        row.className = 'flex items-center justify-between bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 text-sm';
         row.innerHTML = `
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-black px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">人物</span>
-            <span class="text-xl">${p.e}</span>
-            <span class="font-bold text-slate-800">${p.t}</span>
+          <div class="flex items-center gap-2 font-bold text-sky-900">
+            <span class="text-xs bg-sky-200 px-2 py-0.5 rounded-full">人物</span>
+            <span>${p.e} ${p.t}</span>
           </div>
-          <button type="button" onclick="deleteCustomPerson(${idx})" class="text-rose-500 hover:bg-rose-100 font-bold text-xs px-2.5 py-1 rounded-lg">刪除</button>
+          <button type="button" onclick="deleteCustomPerson(${idx})" class="text-xs font-bold text-rose-500 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50">刪除</button>
         `;
         container.appendChild(row);
       });
 
       state.customSentences.forEach((s, idx) => {
         const row = document.createElement('div');
-        row.className = 'flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 gap-2';
+        row.className = 'flex items-center justify-between bg-purple-50 border border-purple-200 rounded-xl px-3 py-2 text-sm gap-2';
         row.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="text-xs font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">四素句</span>
-            <span class="font-bold text-slate-800 text-sm truncate">${s.time}，${s.person}${s.place}${s.action}。</span>
+          <div class="font-bold text-purple-900 truncate">
+            <span class="text-xs bg-purple-200 px-2 py-0.5 rounded-full mr-1">句子</span>
+            <span>${s.time}，${s.person}${s.place}${s.action}。</span>
           </div>
-          <button type="button" onclick="deleteCustomSentence(${idx})" class="text-rose-500 hover:bg-rose-100 font-bold text-xs px-2.5 py-1 rounded-lg shrink-0">刪除</button>
+          <button type="button" onclick="deleteCustomSentence(${idx})" class="shrink-0 text-xs font-bold text-rose-500 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50">刪除</button>
         `;
         container.appendChild(row);
       });
     }
 
     // ==========================================
-    // 9. 五彩紙屑慶祝動畫 (Confetti)
+    // 10. 初始化應用程式
     // ==========================================
-    const confettiCanvas = document.getElementById('confettiCanvas');
-    const cCtx = confettiCanvas.getContext('2d');
-    let confettiParticles = [];
-    let confettiAnimId = null;
-
-    function resizeConfetti() {
-      confettiCanvas.width = window.innerWidth;
-      confettiCanvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeConfetti);
-    resizeConfetti();
-
-    function launchConfetti() {
-      const colors = ['#F59E0B', '#38BDF8', '#34D399', '#FB7185', '#A78BFA', '#FDE047'];
-      confettiParticles = [];
-      for (let i = 0; i < 85; i++) {
-        confettiParticles.push({
-          x: Math.random() * confettiCanvas.width,
-          y: -20 - Math.random() * 120,
-          w: 8 + Math.random() * 8,
-          h: 6 + Math.random() * 6,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          vx: (Math.random() - 0.5) * 4,
-          vy: 3 + Math.random() * 4,
-          rot: Math.random() * 360,
-          vRot: (Math.random() - 0.5) * 10
-        });
-      }
-      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
-      animateConfetti();
-    }
-
-    function animateConfetti() {
-      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      let active = 0;
-      confettiParticles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rot += p.vRot;
-        if (p.y < confettiCanvas.height + 30) {
-          active++;
-          cCtx.save();
-          cCtx.translate(p.x, p.y);
-          cCtx.rotate((p.rot * Math.PI) / 180);
-          cCtx.fillStyle = p.color;
-          cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          cCtx.restore();
-        }
-      });
-      if (active > 0) {
-        confettiAnimId = requestAnimationFrame(animateConfetti);
-      } else {
-        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      }
-    }
-
-    // ==========================================
-    // 10. 初始化
-    // ==========================================
-    window.onload = function () {
+    window.addEventListener('DOMContentLoaded', () => {
       loadSavedData();
       renderFreeTrain();
-    };
+    });
+
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confettiCanvas');
+      if (canvas) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+    });
   </script>
 </body>
 </html>
