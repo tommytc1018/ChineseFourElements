@@ -4,373 +4,1519 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>🚂 四素句小火車｜K2 中文造句遊戲</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 圓潤易讀的繁體中文字體 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
-
   <style>
+    /* ==================== 1. 基礎重設與設計變數 ==================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-sky: #e0f2fe;
+      --bg-mid: #f0fdf4;
+      --bg-grass: #dcfce7;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+
+      --yellow-bg: #fef08a;
+      --yellow-soft: #fef9c3;
+      --yellow-border: #eab308;
+      --yellow-dark: #a16207;
+
+      --blue-bg: #bae6fd;
+      --blue-soft: #e0f2fe;
+      --blue-border: #0284c7;
+      --blue-dark: #075985;
+
+      --green-bg: #bbf7d0;
+      --green-soft: #dcfce7;
+      --green-border: #16a34a;
+      --green-dark: #166534;
+
+      --red-bg: #fecdd3;
+      --red-soft: #ffe4e6;
+      --red-border: #e11d48;
+      --red-dark: #9f1239;
+
+      --purple-bg: #f3e8ff;
+      --purple-border: #9333ea;
+      --purple-dark: #6b21a8;
+    }
+
     body {
-      font-family: 'Noto Sans TC', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
-      background: linear-gradient(180deg, #E0F2FE 0%, #F0FDF4 65%, #DCFCE7 100%);
+      font-family: "PingFang HK", "PingFang TC", "Hiragino Sans CNS", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-sky) 0%, var(--bg-mid) 62%, var(--bg-grass) 100%);
+      color: var(--text-main);
       min-height: 100vh;
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      line-height: 1.4;
+      padding-bottom: 28px;
     }
 
-    /* 立體按鈕按壓效果 */
+    button, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== 2. 動畫關鍵影格 ==================== */
     .btn-3d {
-      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, opacity 0.2s ease;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+    .btn-3d:hover:not(:disabled) {
+      filter: brightness(1.03);
     }
     .btn-3d:active:not(:disabled) {
-      transform: translateY(4px);
+      transform: translateY(3px);
     }
 
-    /* 彈跳動畫 */
-    @keyframes bouncePop {
+    @keyframes popIn {
       0% { transform: scale(0.9); }
-      50% { transform: scale(1.06); }
+      55% { transform: scale(1.06); }
       100% { transform: scale(1); }
     }
     .animate-pop {
-      animation: bouncePop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: popIn 0.28s ease-out;
     }
 
-    /* 答錯輕微搖晃 */
     @keyframes gentleShake {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px) rotate(-2deg); }
-      40% { transform: translateX(8px) rotate(2deg); }
-      60% { transform: translateX(-6px) rotate(-1deg); }
-      80% { transform: translateX(6px) rotate(1deg); }
+      20% { transform: translateX(-7px) rotate(-1.5deg); }
+      40% { transform: translateX(7px) rotate(1.5deg); }
+      60% { transform: translateX(-5px) rotate(-1deg); }
+      80% { transform: translateX(5px) rotate(1deg); }
     }
     .animate-shake {
-      animation: gentleShake 0.38s ease-in-out;
+      animation: gentleShake 0.36s ease-in-out;
     }
 
-    /* 火車過關向右開動動畫 */
-    @keyframes trainDrive {
-      0% { transform: translateX(0) translateY(0); }
-      25% { transform: translateX(12px) translateY(-5px); }
-      50% { transform: translateX(24px) translateY(0); }
-      75% { transform: translateX(12px) translateY(-5px); }
-      100% { transform: translateX(0) translateY(0); }
+    @keyframes nextGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 4px 0 #0369a1, 0 0 0 0 rgba(14, 165, 233, 0.7); }
+      50% { transform: scale(1.05); box-shadow: 0 4px 0 #0369a1, 0 0 0 11px rgba(14, 165, 233, 0); }
     }
-    .animate-chug {
-      animation: trainDrive 0.85s ease-in-out infinite;
+    .animate-next-glow {
+      animation: nextGlow 1.15s ease-in-out infinite;
     }
 
-    /* 朗讀時高亮車廂與文字 */
-    .speaking-car {
-      transform: scale(1.05);
-      box-shadow: 0 0 0 6px #FFFFFF, 0 0 26px rgba(250, 204, 21, 0.9) !important;
-      z-index: 20;
+    @keyframes slotPulse {
+      0%, 100% { box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px rgba(14, 165, 233, 0.45); }
+      50% { box-shadow: 0 0 0 3px #ffffff, 0 0 0 12px rgba(14, 165, 233, 0.15); }
     }
-    .speaking-word {
-      transform: scale(1.12);
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+    .slot-active-pulse {
+      animation: slotPulse 1.3s ease-in-out infinite;
+    }
+
+    @keyframes speakerBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+    .speaker-bounce {
+      display: inline-block;
+      animation: speakerBounce 1.2s ease-in-out infinite;
+    }
+
+    /* 平常緩慢飄煙 */
+    @keyframes idleSmoke {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 0.75; }
+      100% { transform: translate(14px, -28px) scale(1.45); opacity: 0; }
+    }
+
+    /* 開火車時大量冒煙向後飄散 */
+    @keyframes departSmoke {
+      0% { transform: translate(0, 0) scale(0.6); opacity: 0.95; }
+      40% { transform: translate(26px, -26px) scale(1.35); opacity: 0.8; }
+      100% { transform: translate(72px, -54px) scale(2.2); opacity: 0; }
+    }
+
+    /* 車輪高速轉動 */
+    @keyframes wheelSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(-360deg); }
+    }
+
+    /* 火車開動：震動並向左側（火車頭前方）加速駛出 */
+    @keyframes trainDepartLeft {
+      0%   { transform: translateX(0) translateY(0); }
+      8%   { transform: translateX(8px) translateY(-2px); }
+      16%  { transform: translateX(-18px) translateY(1px); }
+      28%  { transform: translateX(-70px) translateY(-3px); }
+      45%  { transform: translateX(-220px) translateY(1px); }
+      70%  { transform: translateX(-620px) translateY(-2px); }
+      100% { transform: translateX(-135%) translateY(0); }
+    }
+
+    /* 新火車從右側平順駛入車站 */
+    @keyframes trainArriveRight {
+      0%   { transform: translateX(115%); }
+      78%  { transform: translateX(-10px); }
+      100% { transform: translateX(0); }
+    }
+
+    .train-assembly.is-departing {
+      animation: trainDepartLeft 3.1s cubic-bezier(0.32, 0.04, 0.75, 0.45) forwards;
+    }
+
+    .train-assembly.is-arriving {
+      animation: trainArriveRight 0.75s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+    }
+
+    .train-assembly.is-departing .wheel,
+    .train-assembly.is-arriving .wheel {
+      animation: wheelSpin 0.28s linear infinite;
+    }
+
+    .speaking-highlight {
+      transform: scale(1.06) !important;
+      box-shadow: 0 0 0 4px #ffffff, 0 0 20px rgba(245, 158, 11, 0.95) !important;
+      z-index: 12;
+    }
+
+    /* ==================== 3. 頂部導覽列 ==================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 3px solid #bae6fd;
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.08);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 7px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: #0284c7;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: #f0f9ff;
+      padding: 4px;
+      border-radius: 16px;
+      border: 2px solid #bae6fd;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: #fbbf24;
+      color: #451a03;
+      box-shadow: 0 2px 4px rgba(180, 83, 9, 0.22);
+    }
+
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 2px solid transparent;
+    }
+
+    .tool-lang {
+      background: #e0f2fe;
+      color: #075985;
+      border-color: #7dd3fc;
+    }
+
+    .tool-custom {
+      background: var(--purple-bg);
+      color: var(--purple-dark);
+      border-color: #d8b4fe;
+    }
+
+    /* ==================== 4. 主容器與頂部操作列 ==================== */
+    .main-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .action-bar-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #bae6fd;
+      border-radius: 20px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.06);
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-primary-orange {
+      background: linear-gradient(180deg, #fbbf24 0%, #f97316 100%);
+      color: #ffffff;
+      font-size: 1.02rem;
+      font-weight: 900;
+      padding: 9px 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 0 #c2410c;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary-green {
+      background: #10b981;
+      color: #ffffff;
+      font-size: 1.02rem;
+      font-weight: 900;
+      padding: 9px 18px;
+      border-radius: 16px;
+      box-shadow: 0 4px 0 #047857;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary-blue {
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 900;
+      padding: 8px 16px;
+      border-radius: 14px;
+      box-shadow: 0 4px 0 #0369a1;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-soft-amber {
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #fcd34d;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-soft-indigo {
+      background: #e0e7ff;
+      color: #3730a3;
+      border: 2px solid #a5b4fc;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-toggle-on {
+      background: #d1fae5;
+      color: #065f46;
+      border: 2px solid #34d399;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .btn-toggle-off {
+      background: #f1f5f9;
+      color: #475569;
+      border: 2px solid #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .star-badge {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #92400e;
+      font-size: 0.92rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 開火車 5 格圓點進度條 */
+    .train-progress-badge {
+      background: #fff7ed;
+      border: 2px solid #fb923c;
+      color: #9a3412;
+      font-size: 0.82rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .progress-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fed7aa;
+      border: 2px solid #fb923c;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .progress-dot.filled {
+      background: #f97316;
+      border-color: #c2410c;
+      transform: scale(1.15);
+      box-shadow: 0 0 6px rgba(249, 115, 22, 0.65);
+    }
+
+    /* ==================== 5. 完整句子卡片與分類表 ==================== */
+    .sentence-card {
+      background: #ffffff;
+      border: 4px solid #bae6fd;
+      border-radius: 22px;
+      padding: 12px 16px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sentence-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #0369a1;
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .scenario-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .sentence-display {
+      font-size: clamp(1.25rem, 3vw, 1.9rem);
+      font-weight: 900;
+      text-align: center;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      line-height: 1.5;
+    }
+
+    .word-chip {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    /* 火車車輪 */
-    .wheel {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: #334155;
-      border: 4px solid #94A3B8;
-      box-shadow: inset 0 0 0 3px #1E293B;
+    .chip-time   { background: var(--yellow-soft); color: var(--yellow-dark); border-bottom: 4px solid var(--yellow-border); }
+    .chip-person { background: var(--blue-soft);   color: var(--blue-dark);   border-bottom: 4px solid var(--blue-border); }
+    .chip-place  { background: var(--green-soft);  color: var(--green-dark);  border-bottom: 4px solid var(--green-border); }
+    .chip-action { background: var(--red-soft);    color: var(--red-dark);    border-bottom: 4px solid var(--red-border); }
+
+    .punct {
+      color: #94a3b8;
+      font-weight: 900;
     }
 
-    /* 火車路軌 */
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 2px dashed #e2e8f0;
+    }
+
+    .breakdown-item {
+      border-radius: 14px;
+      border: 2px solid transparent;
+      padding: 5px 8px;
+      text-align: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .breakdown-item .b-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      opacity: 0.9;
+    }
+
+    .breakdown-item .b-val {
+      font-size: 0.94rem;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .b-time   { background: var(--yellow-soft); border-color: var(--yellow-border); color: var(--yellow-dark); }
+    .b-person { background: var(--blue-soft);   border-color: var(--blue-border);   color: var(--blue-dark); }
+    .b-place  { background: var(--green-soft);  border-color: var(--green-border);  color: var(--green-dark); }
+    .b-action { background: var(--red-soft);    border-color: var(--red-border);    color: var(--red-dark); }
+
+    /* ==================== 6. 模式二：問題橫幅、慶祝大橫幅與提示條 ==================== */
+    .prompt-banner {
+      width: 100%;
+      border-radius: 18px;
+      border: 3px solid var(--yellow-border);
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+      text-align: left;
+    }
+
+    .prompt-banner.theme-time   { border-color: var(--yellow-border); background: linear-gradient(90deg, var(--yellow-soft), #fff, var(--yellow-soft)); color: var(--yellow-dark); }
+    .prompt-banner.theme-person { border-color: var(--blue-border);   background: linear-gradient(90deg, var(--blue-soft), #fff, var(--blue-soft));     color: var(--blue-dark); }
+    .prompt-banner.theme-place  { border-color: var(--green-border);  background: linear-gradient(90deg, var(--green-soft), #fff, var(--green-soft));   color: var(--green-dark); }
+    .prompt-banner.theme-action { border-color: var(--red-border);    background: linear-gradient(90deg, var(--red-soft), #fff, var(--red-soft));       color: var(--red-dark); }
+
+    .prompt-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .prompt-sub {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .prompt-main {
+      font-size: clamp(1.08rem, 2.5vw, 1.4rem);
+      font-weight: 900;
+    }
+
+    .prompt-replay-tag {
+      background: rgba(15, 23, 42, 0.1);
+      color: inherit;
+      font-size: 0.82rem;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* 答對 5 題火車開動慶祝大橫幅 */
+    .depart-banner {
+      width: 100%;
+      border-radius: 20px;
+      border: 4px solid #f59e0b;
+      background: linear-gradient(90deg, #fef08a 0%, #ffedd5 50%, #fef08a 100%);
+      color: #9a3412;
+      padding: 12px 18px;
+      text-align: center;
+      font-size: clamp(1.1rem, 2.8vw, 1.55rem);
+      font-weight: 900;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+    }
+
+    .feedback-wrap {
+      display: flex;
+      justify-content: center;
+      min-height: 32px;
+    }
+
+    .feedback-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #bae6fd;
+      color: #075985;
+    }
+
+    .feedback-pill.success {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+
+    .feedback-pill.error {
+      background: #ffe4e6;
+      border-color: #f43f5e;
+      color: #9f1239;
+    }
+
+    /* ==================== 7. 火車主舞台（左向火車頭 + 4 節車廂 + 鐵軌） ==================== */
+    .train-viewport {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      padding: 36px 4px 6px;
+    }
+
+    .train-assembly {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+      will-change: transform;
+    }
+
+    /* 可愛左向火車頭 */
+    .locomotive-wrap {
+      flex: 0 0 132px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .loco-body {
+      width: 128px;
+      height: 132px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    /* 煙囪與冒煙容器 */
+    .loco-chimney {
+      position: absolute;
+      left: 22px;
+      top: 12px;
+      width: 24px;
+      height: 36px;
+      background: linear-gradient(90deg, #334155 0%, #475569 60%, #1e293b 100%);
+      border: 3px solid #0f172a;
+      border-radius: 6px 6px 0 0;
+      z-index: 2;
+    }
+
+    .loco-chimney::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: -5px;
+      width: 28px;
+      height: 9px;
+      background: #f59e0b;
+      border: 2.5px solid #0f172a;
+      border-radius: 5px;
+    }
+
+    .smoke-emitter {
+      position: absolute;
+      left: 24px;
+      top: -8px;
+      width: 20px;
+      height: 20px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .smoke-puff-idle {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 2px 6px rgba(148, 163, 184, 0.35);
+      animation: idleSmoke 1.8s ease-out infinite;
+    }
+
+    .smoke-puff-depart {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e2e8f0 70%, #cbd5e1 100%);
+      box-shadow: 0 3px 8px rgba(100, 116, 139, 0.3);
+      animation: departSmoke 1.15s ease-out forwards;
+    }
+
+    /* 鍋爐（左側車身） */
+    .loco-boiler {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      width: 64px;
+      height: 66px;
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      border: 3.5px solid #7f1d1d;
+      border-radius: 18px 0 0 12px;
+      z-index: 3;
+    }
+
+    /* 車頭燈（朝左） */
+    .loco-headlight {
+      position: absolute;
+      left: -9px;
+      top: 12px;
+      width: 13px;
+      height: 20px;
+      background: #fef08a;
+      border: 3px solid #92400e;
+      border-radius: 8px 0 0 8px;
+      box-shadow: -6px 0 14px rgba(250, 204, 21, 0.85);
+    }
+
+    /* 排障器（朝左） */
+    .loco-cowcatcher {
+      position: absolute;
+      left: 0;
+      bottom: 8px;
+      width: 0;
+      height: 0;
+      border-bottom: 24px solid #f59e0b;
+      border-left: 16px solid transparent;
+      z-index: 4;
+    }
+
+    /* 駕駛室（右側） */
+    .loco-cab {
+      position: absolute;
+      right: 4px;
+      bottom: 10px;
+      width: 54px;
+      height: 92px;
+      background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+      border: 3.5px solid #7c2d12;
+      border-radius: 10px 10px 8px 0;
+      z-index: 3;
+    }
+
+    .loco-roof {
+      position: absolute;
+      top: -10px;
+      left: -6px;
+      right: -6px;
+      height: 12px;
+      background: #fbbf24;
+      border: 3px solid #78350f;
+      border-radius: 8px 8px 2px 2px;
+    }
+
+    .loco-window {
+      position: absolute;
+      top: 14px;
+      left: 9px;
+      width: 30px;
+      height: 28px;
+      background: #e0f2fe;
+      border: 3px solid #7c2d12;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    /* 車底盤 */
+    .loco-chassis {
+      position: absolute;
+      left: 8px;
+      right: 2px;
+      bottom: 4px;
+      height: 12px;
+      background: #334155;
+      border-radius: 6px;
+      z-index: 4;
+    }
+
+    /* 車廂連接器 */
+    .coupler {
+      position: absolute;
+      left: -10px;
+      bottom: 28px;
+      width: 12px;
+      height: 7px;
+      background: #475569;
+      border-radius: 3px;
+      z-index: 1;
+    }
+
+    /* 4 節車廂群組 */
+    .carriages-row {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      align-items: end;
+    }
+
+    .carriage-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .carriage {
+      width: 100%;
+      min-height: 148px;
+      border-radius: 20px;
+      border: 4px solid transparent;
+      padding: 9px 8px 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .car-time   { background: var(--yellow-bg); border-color: var(--yellow-border); box-shadow: 0 5px 0 #ca8a04; color: var(--yellow-dark); }
+    .car-person { background: var(--blue-bg);   border-color: var(--blue-border);   box-shadow: 0 5px 0 #0369a1; color: var(--blue-dark); }
+    .car-place  { background: var(--green-bg);  border-color: var(--green-border);  box-shadow: 0 5px 0 #15803d; color: var(--green-dark); }
+    .car-action { background: var(--red-bg);    border-color: var(--red-border);    box-shadow: 0 5px 0 #be123c; color: var(--red-dark); }
+
+    .carriage.slot-empty {
+      border-style: dashed;
+      opacity: 0.93;
+    }
+
+    .car-top-badge {
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #ffffff;
+    }
+
+    .badge-time   { background: #ca8a04; }
+    .badge-person { background: #0284c7; }
+    .badge-place  { background: #16a34a; }
+    .badge-action { background: #e11d48; }
+
+    .car-content {
+      margin: 4px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 70px;
+    }
+
+    .car-emoji {
+      font-size: 2.15rem;
+      line-height: 1.1;
+    }
+
+    .car-word {
+      font-size: clamp(1rem, 1.9vw, 1.26rem);
+      font-weight: 900;
+      margin-top: 4px;
+      color: #0f172a;
+    }
+
+    .car-placeholder {
+      font-size: 0.95rem;
+      font-weight: 900;
+      opacity: 0.8;
+    }
+
+    .car-hint {
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.82);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    /* 帶輪輻的車輪（轉動時更明顯） */
+    .wheels-row {
+      display: flex;
+      justify-content: space-around;
+      width: 74%;
+      margin-top: -8px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .wheel {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background:
+        linear-gradient(0deg, transparent 43%, #cbd5e1 43%, #cbd5e1 57%, transparent 57%),
+        linear-gradient(90deg, transparent 43%, #cbd5e1 43%, #cbd5e1 57%, transparent 57%),
+        #334155;
+      border: 4px solid #64748b;
+      box-shadow: inset 0 0 0 2px #1e293b;
+    }
+
+    .loco-wheels {
+      width: 82%;
+      margin-top: -10px;
+    }
+
+    .loco-wheels .wheel {
+      width: 28px;
+      height: 28px;
+      border-color: #f59e0b;
+    }
+
+    /* 鐵軌 */
     .railway-track {
+      height: 11px;
+      margin-top: 4px;
+      border-radius: 999px;
+      position: relative;
       background-image: repeating-linear-gradient(
         90deg,
-        #92400E 0px,
-        #92400E 12px,
+        #92400e 0px,
+        #92400e 12px,
         transparent 12px,
         transparent 28px
       );
-      height: 10px;
-      position: relative;
     }
+
     .railway-track::before {
-      content: '';
+      content: "";
       position: absolute;
       top: 2px;
       left: 0;
       right: 0;
       height: 5px;
-      background: #64748B;
+      background: #64748b;
       border-radius: 999px;
     }
 
-    /* 煙囪飄煙 */
-    @keyframes puff {
-      0% { transform: translateY(0) scale(0.6); opacity: 0.85; }
-      100% { transform: translateY(-22px) scale(1.4); opacity: 0; }
-    }
-    .smoke-puff {
-      animation: puff 1.6s ease-out infinite;
-    }
-
-    /* 飄浮白雲 */
-    @keyframes floatCloud {
-      0%, 100% { transform: translateX(0px); }
-      50% { transform: translateX(22px); }
-    }
-    .cloud-float {
-      animation: floatCloud 10s ease-in-out infinite;
+    /* ==================== 8. 模式二下方：4 張選項卡與過關結果 ==================== */
+    .challenge-panel {
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid #bae6fd;
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.06);
     }
 
-    /* 過關後「下一題」按鈕發光脈動提示 */
-    @keyframes nextPulseGlow {
-      0%, 100% { transform: scale(1); box-shadow: 0 4px 0 #0369A1, 0 0 0 0 rgba(14, 165, 233, 0.75); }
-      50% { transform: scale(1.06); box-shadow: 0 4px 0 #0369A1, 0 0 0 12px rgba(14, 165, 233, 0); }
-    }
-    .animate-next-glow {
-      animation: nextPulseGlow 1.15s ease-in-out infinite;
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
     }
 
-    /* 五彩紙屑畫布 */
+    .choice-card {
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 12px 8px;
+      min-height: 104px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 4px 0 #94a3b8;
+      color: #0f172a;
+      transition: transform 0.14s ease, border-color 0.15s ease, opacity 0.2s ease;
+    }
+
+    .choice-card:hover:not(:disabled) {
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+    }
+
+    .choice-card.used {
+      opacity: 0.26;
+      box-shadow: none;
+      border-style: dashed;
+      pointer-events: none;
+    }
+
+    .choice-emoji {
+      font-size: 2.05rem;
+      line-height: 1.1;
+    }
+
+    .choice-word {
+      font-size: clamp(1.02rem, 1.9vw, 1.25rem);
+      font-weight: 900;
+    }
+
+    .result-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .result-title {
+      font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+      font-weight: 900;
+      color: #059669;
+    }
+
+    .result-sentence-wrap {
+      width: 100%;
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      border-radius: 16px;
+      padding: 10px 14px;
+    }
+
+    .result-breakdown-title {
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+
+    /* ==================== 9. 自訂詞庫彈窗 ==================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border: 4px solid #d8b4fe;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-header {
+      background: var(--purple-bg);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #e9d5ff;
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--purple-dark);
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--purple-dark);
+      font-size: 1.1rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-section {
+      background: #faf5ff;
+      border: 2px solid #e9d5ff;
+      border-radius: 16px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-section h3 {
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: var(--purple-dark);
+    }
+
+    .form-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 8px 10px;
+      border: 2px solid #d8b4fe;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--purple-border);
+    }
+
+    .btn-purple {
+      background: #9333ea;
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 900;
+      padding: 8px 15px;
+      border-radius: 12px;
+      box-shadow: 0 3px 0 #6b21a8;
+      align-self: flex-end;
+    }
+
+    .form-error {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #e11d48;
+    }
+
+    .custom-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .btn-reset-default {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #e11d48;
+      border: 1.5px solid #fda4af;
+      background: #fff1f2;
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+
+    .custom-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .custom-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .btn-del-item {
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
     #confettiCanvas {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 60;
     }
+
+    /* ==================== 10. 響應式適配（平板與手機） ==================== */
+    @media (max-width: 860px) {
+      .locomotive-wrap {
+        flex: 0 0 106px;
+      }
+      .loco-body {
+        transform: scale(0.84);
+        transform-origin: bottom center;
+      }
+      .carriage {
+        min-height: 132px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .train-assembly {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .locomotive-wrap {
+        flex: none;
+        align-self: flex-start;
+        margin-left: 8px;
+      }
+      .coupler {
+        display: none;
+      }
+      .carriages-row,
+      .choices-grid,
+      .breakdown-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .action-bar-card {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .header-inner {
+        justify-content: center;
+      }
+      .mode-tabs {
+        width: 100%;
+        justify-content: center;
+      }
+      .mode-tab {
+        flex: 1;
+        justify-content: center;
+      }
+    }
   </style>
 </head>
-<body class="text-slate-800 pb-10 relative">
-
-  <!-- 裝飾飄浮白雲 -->
-  <div class="fixed top-16 left-6 text-5xl opacity-50 pointer-events-none cloud-float hidden md:block">☁️</div>
-  <div class="fixed top-24 right-10 text-6xl opacity-40 pointer-events-none cloud-float hidden md:block" style="animation-delay: -4s;">☁️</div>
-
-  <!-- 五彩紙屑畫布 -->
+<body>
+  <!-- 五彩紙屑慶祝畫布 -->
   <canvas id="confettiCanvas"></canvas>
 
-  <!-- ==================== 頂部精簡導覽列 ==================== -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-4 border-sky-200 shadow-sm">
-    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
-      <!-- App 標題 -->
-      <div class="text-xl sm:text-2xl font-black text-sky-600 flex items-center gap-1.5 tracking-wide">
+  <!-- ==================== 頂部導覽列 ==================== -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="app-title">
         <span>🚂</span>
         <span>四素句小火車</span>
       </div>
 
-      <!-- 模式切換分頁 -->
-      <div class="inline-flex bg-sky-50 p-1 rounded-2xl border-2 border-sky-200 gap-1 order-3 sm:order-2 w-full sm:w-auto">
-        <button id="tabMode1" type="button" onclick="switchMode('free')" class="flex-1 sm:flex-none px-3.5 sm:px-5 py-1.5 rounded-xl font-black text-sm sm:text-base transition-all flex items-center justify-center gap-1.5 bg-amber-400 text-amber-950 shadow-sm">
+      <nav class="mode-tabs" aria-label="遊戲模式">
+        <button id="tabFree" type="button" class="mode-tab active">
           <span>🚂</span>
           <span>自由造句</span>
         </button>
-        <button id="tabMode2" type="button" onclick="switchMode('challenge')" class="flex-1 sm:flex-none px-3.5 sm:px-5 py-1.5 rounded-xl font-black text-sm sm:text-base transition-all flex items-center justify-center gap-1.5 text-slate-500 hover:bg-white">
+        <button id="tabChallenge" type="button" class="mode-tab">
           <span>🧩</span>
           <span>火車排排坐</span>
         </button>
-      </div>
+      </nav>
 
-      <!-- 工具列：語音切換、靜音、自訂詞庫 -->
-      <div class="flex items-center gap-1.5 order-2 sm:order-3">
-        <button id="langToggleBtn" type="button" onclick="toggleLanguage()" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-300 font-bold px-2.5 py-1 rounded-full text-xs sm:text-sm flex items-center gap-1 shadow-sm">
-          <span id="langIcon">🇭🇰</span>
-          <span id="langLabel">廣東話</span>
+      <div class="header-tools">
+        <button id="voiceToggleBtn" type="button" class="btn-3d tool-btn tool-lang">
+          <span>🗣️</span>
+          <span id="voiceLabel">廣東話</span>
         </button>
-
-        <button id="muteToggleBtn" type="button" onclick="toggleMute()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 font-bold px-2.5 py-1 rounded-full text-xs sm:text-sm shadow-sm" aria-label="開關音效">
-          <span id="muteIcon">🔊</span>
-        </button>
-
-        <button type="button" onclick="openCustomModal()" class="btn-3d bg-purple-100 hover:bg-purple-200 text-purple-800 border-2 border-purple-300 font-bold px-2.5 py-1 rounded-full text-xs sm:text-sm flex items-center gap-1 shadow-sm">
+        <button id="openCustomBtn" type="button" class="btn-3d tool-btn tool-custom">
           <span>✏️</span>
-          <span class="hidden sm:inline">自訂詞庫</span>
-          <span class="sm:hidden">詞庫</span>
+          <span>自訂詞庫</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== 主內容區（緊湊一頁式佈局） ==================== -->
-  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-3 relative z-10 space-y-3">
+  <!-- ==================== 主內容區 ==================== -->
+  <main class="main-container">
 
-    <!-- ==================== 模式一頂部：操作按鈕列 + 完整四素句顯示區 ==================== -->
-    <section id="mode1TopBar" class="space-y-3">
-      <!-- 最上方操作按鈕列 -->
-      <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-        <button id="randomBtn" type="button" onclick="randomizeSentence()" class="btn-3d flex-1 sm:flex-none bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-black text-lg sm:text-xl px-6 sm:px-8 py-2.5 sm:py-3 rounded-2xl shadow-[0_5px_0_#C2410C] flex items-center justify-center gap-2">
+    <!-- ===== 模式一頂部：操作列 + 完整四素句卡片 ===== -->
+    <section id="freeTopSection" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="action-bar">
+        <button id="freeNextBtn" type="button" class="btn-3d btn-primary-orange">
           <span>🎲</span>
           <span>下一句（隨機更換）</span>
         </button>
-        <button type="button" onclick="speakFullSentence()" class="btn-3d flex-1 sm:flex-none bg-emerald-500 hover:bg-emerald-400 text-white font-black text-lg sm:text-xl px-5 sm:px-7 py-2.5 sm:py-3 rounded-2xl shadow-[0_5px_0_#047857] flex items-center justify-center gap-2">
+        <button id="freeSpeakBtn" type="button" class="btn-3d btn-primary-green">
           <span>🔊</span>
           <span>朗讀整句</span>
         </button>
       </div>
 
-      <!-- 中間：完整四素句顯示區（純顯示，點擊不觸發換句） -->
-      <div class="bg-white rounded-3xl border-4 border-sky-200 px-4 py-3 sm:px-6 sm:py-4 shadow-md">
-        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
-          <span class="text-xs font-black text-sky-600 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">📝 完整四素句</span>
-          <span id="scenarioTag" class="text-xs font-bold text-slate-500">情景：公園</span>
+      <div class="sentence-card">
+        <div class="sentence-card-header">
+          <span class="pill-tag">📝 完整四素句</span>
+          <span id="freeScenarioTag" class="scenario-label">情景：公園</span>
         </div>
-        <div id="sentenceDisplay" class="text-xl sm:text-3xl md:text-4xl font-black leading-relaxed text-center tracking-wide flex flex-wrap items-center justify-center gap-y-1.5">
-          <!-- JS 動態填入四色句子 -->
-        </div>
+        <div id="freeSentenceDisplay" class="sentence-display"></div>
+        <div id="freeBreakdownGrid" class="breakdown-grid"></div>
       </div>
     </section>
 
-    <!-- ==================== 模式二頂部：操作按鈕列 + 計分區 ==================== -->
-    <section id="mode2TopBar" class="hidden space-y-2.5">
-      <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2 bg-white/90 rounded-2xl border-2 border-sky-200 p-2.5 shadow-sm">
-        <!-- 左側核心按鈕：下一題、重新排列、朗讀整句 -->
-        <div class="flex flex-wrap items-center justify-center gap-2">
-          <button id="nextChallengeBtn" type="button" onclick="startNewChallenge()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black text-base sm:text-lg px-4 sm:px-5 py-2 rounded-xl shadow-[0_4px_0_#0369A1] flex items-center gap-1.5">
+    <!-- ===== 模式二頂部：操作列 + 開火車進度條 + 問題橫幅 ===== -->
+    <section id="challengeTopSection" class="hidden" style="display:flex; flex-direction:column; gap:9px;">
+      <div class="action-bar-card">
+        <div class="action-group">
+          <button id="challengeNextBtn" type="button" class="btn-3d btn-primary-blue">
             <span>➡️</span>
             <span>下一題</span>
           </button>
-          <button type="button" onclick="resetCurrentChallenge()" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-black text-sm sm:text-base px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5">
+          <button id="challengeResetBtn" type="button" class="btn-3d btn-soft-amber">
             <span>🔄</span>
             <span>重新排列</span>
           </button>
-          <button id="challengeSpeakBtn" type="button" onclick="speakChallengeSentence()" disabled class="btn-3d bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none text-white font-black text-sm sm:text-base px-3.5 py-2 rounded-xl shadow-[0_4px_0_#047857] flex items-center gap-1.5">
+          <button id="challengeReplayBtn" type="button" class="btn-3d btn-soft-indigo">
             <span>🔊</span>
-            <span>朗讀整句</span>
+            <span id="challengeReplayLabel">重讀問題</span>
           </button>
         </div>
 
-        <!-- 右側：顏色提示開關與星星計分 -->
-        <div class="flex items-center gap-2">
-          <button id="colorHintBtn" type="button" onclick="toggleColorHint()" class="btn-3d text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full border-2 border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100">
-            🎨 顏色提示：<span id="colorHintStatus">關</span>
+        <div class="action-group">
+          <button id="repeatToggleBtn" type="button" class="btn-3d btn-toggle-on">
+            🔁 重複提問：<span id="repeatStatusText">開</span>
           </button>
-          <div class="flex items-center gap-1 bg-amber-100 border-2 border-amber-300 text-amber-800 font-black px-3 py-1 rounded-full text-sm sm:text-base shadow-sm" title="累積星星">
+          <div class="train-progress-badge" title="答對 5 題就會開火車出發！">
+            <span>🚂 開火車進度：<span id="progressCountText">0</span> / 5</span>
+            <span id="progressDots" class="progress-dots">
+              <span class="progress-dot"></span>
+              <span class="progress-dot"></span>
+              <span class="progress-dot"></span>
+              <span class="progress-dot"></span>
+              <span class="progress-dot"></span>
+            </span>
+          </div>
+          <div class="star-badge" title="累積星星">
             <span>⭐</span>
-            <span id="starCount">0</span>
+            <span id="starScoreText">0</span>
           </div>
         </div>
       </div>
+
+      <!-- 問題提示橫幅 -->
+      <button id="promptBanner" type="button" class="btn-3d prompt-banner theme-time">
+        <div class="prompt-left">
+          <span class="speaker-bounce" style="font-size:1.55rem;">🔊</span>
+          <div>
+            <div class="prompt-sub">點擊橫幅可重讀問題</div>
+            <div id="promptBannerText" class="prompt-main">🔊 問題：什麼時候？</div>
+          </div>
+        </div>
+        <span class="prompt-replay-tag">重讀</span>
+      </button>
+
+      <!-- 答對 5 題火車開動慶祝大橫幅 -->
+      <div id="departBanner" class="depart-banner animate-pop hidden">
+        🎉 太棒了！答對 5 題！火車開動出發囉！🚂💨
+      </div>
     </section>
 
-    <!-- 提示訊息條 -->
-    <div class="text-center min-h-[36px] flex items-center justify-center">
-      <div id="feedbackPill" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-bold text-xs sm:text-sm bg-white/90 border-2 border-sky-200 text-sky-800 shadow-sm transition-all">
+    <!-- 狀態提示條 -->
+    <div class="feedback-wrap">
+      <div id="feedbackPill" class="feedback-pill">
         <span id="feedbackIcon">💡</span>
         <span id="feedbackText">點擊任何一節車廂即可更換詞語</span>
       </div>
     </div>
 
-    <!-- ==================== 火車主舞台（嚴格只有 4 節車廂） ==================== -->
-    <section id="trainStage" class="relative rounded-3xl p-1">
-      <div id="trainCarsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 items-end relative z-10">
-
-        <!-- 車廂 1：🟡 時間（什麼時候） -->
-        <div class="relative flex flex-col items-center">
-          <!-- 火車頭煙囪 -->
-          <div class="hidden lg:flex flex-col items-center absolute -top-6 left-6 pointer-events-none">
-            <div class="w-3.5 h-3.5 rounded-full bg-white/85 smoke-puff"></div>
-            <div class="w-5 h-4 bg-amber-600 rounded-t-md border-2 border-amber-800"></div>
+    <!-- ==================== 火車主舞台（左向火車頭 + 4 節車廂） ==================== -->
+    <section class="train-viewport">
+      <div id="trainAssembly" class="train-assembly">
+        <!-- 可愛左向火車頭 -->
+        <div class="locomotive-wrap" aria-hidden="true">
+          <div class="loco-body">
+            <div id="smokeEmitter" class="smoke-emitter">
+              <div class="smoke-puff-idle"></div>
+            </div>
+            <div class="loco-chimney"></div>
+            <div class="loco-cowcatcher"></div>
+            <div class="loco-boiler">
+              <div class="loco-headlight"></div>
+            </div>
+            <div class="loco-cab">
+              <div class="loco-roof"></div>
+              <div class="loco-window">😊</div>
+            </div>
+            <div class="loco-chassis"></div>
           </div>
-
-          <button id="car-time" type="button" onclick="handleCarClick('time')" class="btn-3d w-full bg-amber-300 hover:bg-amber-200 border-4 border-amber-500 rounded-3xl p-2.5 sm:p-3.5 shadow-[0_5px_0_#D97706] flex flex-col items-center justify-between min-h-[144px] sm:min-h-[168px] relative overflow-hidden">
-            <div class="w-full flex items-center justify-between">
-              <span class="bg-amber-600 text-white text-xs font-black px-2 py-0.5 rounded-full">1 時間</span>
-              <span class="text-amber-900 font-black text-xs">🟡 什麼時候</span>
-            </div>
-            <div id="content-time" class="my-1 flex flex-col items-center justify-center">
-              <!-- JS 動態填入 -->
-            </div>
-            <div id="hint-time" class="text-[11px] sm:text-xs font-bold text-amber-900 bg-amber-100/90 px-2.5 py-0.5 rounded-full">🔄 點擊更換</div>
-          </button>
-
-          <div class="flex justify-around w-3/4 -mt-2 z-10 pointer-events-none">
+          <div class="wheels-row loco-wheels">
             <div class="wheel"></div>
             <div class="wheel"></div>
           </div>
         </div>
 
-        <!-- 車廂 2：🔵 人物（誰） -->
-        <div class="relative flex flex-col items-center">
-          <button id="car-person" type="button" onclick="handleCarClick('person')" class="btn-3d w-full bg-sky-300 hover:bg-sky-200 border-4 border-sky-500 rounded-3xl p-2.5 sm:p-3.5 shadow-[0_5px_0_#0284C7] flex flex-col items-center justify-between min-h-[144px] sm:min-h-[168px] relative overflow-hidden">
-            <div class="w-full flex items-center justify-between">
-              <span class="bg-sky-600 text-white text-xs font-black px-2 py-0.5 rounded-full">2 人物</span>
-              <span class="text-sky-900 font-black text-xs">🔵 誰</span>
+        <!-- 嚴格 4 節四素句車廂 -->
+        <div class="carriages-row">
+          <!-- 1 時間 -->
+          <div class="carriage-wrap">
+            <div class="coupler"></div>
+            <button id="car-time" data-slot="time" type="button" class="btn-3d carriage car-time">
+              <span class="car-top-badge badge-time">1 時間｜什麼時候</span>
+              <div id="car-content-time" class="car-content"></div>
+              <span id="car-hint-time" class="car-hint">🔄 點擊更換</span>
+            </button>
+            <div class="wheels-row">
+              <div class="wheel"></div>
+              <div class="wheel"></div>
             </div>
-            <div id="content-person" class="my-1 flex flex-col items-center justify-center">
-              <!-- JS 動態填入 -->
-            </div>
-            <div id="hint-person" class="text-[11px] sm:text-xs font-bold text-sky-900 bg-sky-100/90 px-2.5 py-0.5 rounded-full">🔄 點擊更換</div>
-          </button>
+          </div>
 
-          <div class="flex justify-around w-3/4 -mt-2 z-10 pointer-events-none">
-            <div class="wheel"></div>
-            <div class="wheel"></div>
+          <!-- 2 人物 -->
+          <div class="carriage-wrap">
+            <div class="coupler"></div>
+            <button id="car-person" data-slot="person" type="button" class="btn-3d carriage car-person">
+              <span class="car-top-badge badge-person">2 人物｜誰人</span>
+              <div id="car-content-person" class="car-content"></div>
+              <span id="car-hint-person" class="car-hint">🔄 點擊更換</span>
+            </button>
+            <div class="wheels-row">
+              <div class="wheel"></div>
+              <div class="wheel"></div>
+            </div>
+          </div>
+
+          <!-- 3 地點 -->
+          <div class="carriage-wrap">
+            <div class="coupler"></div>
+            <button id="car-place" data-slot="place" type="button" class="btn-3d carriage car-place">
+              <span class="car-top-badge badge-place">3 地點｜在哪裡</span>
+              <div id="car-content-place" class="car-content"></div>
+              <span id="car-hint-place" class="car-hint">🔄 切換情景</span>
+            </button>
+            <div class="wheels-row">
+              <div class="wheel"></div>
+              <div class="wheel"></div>
+            </div>
+          </div>
+
+          <!-- 4 事情 -->
+          <div class="carriage-wrap">
+            <div class="coupler"></div>
+            <button id="car-action" data-slot="action" type="button" class="btn-3d carriage car-action">
+              <span class="car-top-badge badge-action">4 事情｜做什麼事情</span>
+              <div id="car-content-action" class="car-content"></div>
+              <span id="car-hint-action" class="car-hint">🔄 點擊更換</span>
+            </button>
+            <div class="wheels-row">
+              <div class="wheel"></div>
+              <div class="wheel"></div>
+            </div>
           </div>
         </div>
-
-        <!-- 車廂 3：🟢 地點（在哪裏） -->
-        <div class="relative flex flex-col items-center">
-          <button id="car-place" type="button" onclick="handleCarClick('place')" class="btn-3d w-full bg-emerald-300 hover:bg-emerald-200 border-4 border-emerald-500 rounded-3xl p-2.5 sm:p-3.5 shadow-[0_5px_0_#059669] flex flex-col items-center justify-between min-h-[144px] sm:min-h-[168px] relative overflow-hidden">
-            <div class="w-full flex items-center justify-between">
-              <span class="bg-emerald-600 text-white text-xs font-black px-2 py-0.5 rounded-full">3 地點</span>
-              <span class="text-emerald-900 font-black text-xs">🟢 在哪裏</span>
-            </div>
-            <div id="content-place" class="my-1 flex flex-col items-center justify-center">
-              <!-- JS 動態填入 -->
-            </div>
-            <div id="hint-place" class="text-[11px] sm:text-xs font-bold text-emerald-900 bg-emerald-100/90 px-2.5 py-0.5 rounded-full">🔄 點擊更換</div>
-          </button>
-
-          <div class="flex justify-around w-3/4 -mt-2 z-10 pointer-events-none">
-            <div class="wheel"></div>
-            <div class="wheel"></div>
-          </div>
-        </div>
-
-        <!-- 車廂 4：🔴 事情（做什麼） -->
-        <div class="relative flex flex-col items-center">
-          <button id="car-action" type="button" onclick="handleCarClick('action')" class="btn-3d w-full bg-rose-300 hover:bg-rose-200 border-4 border-rose-500 rounded-3xl p-2.5 sm:p-3.5 shadow-[0_5px_0_#E11D48] flex flex-col items-center justify-between min-h-[144px] sm:min-h-[168px] relative overflow-hidden">
-            <div class="w-full flex items-center justify-between">
-              <span class="bg-rose-600 text-white text-xs font-black px-2 py-0.5 rounded-full">4 事情</span>
-              <span class="text-rose-900 font-black text-xs">🔴 做什麼</span>
-            </div>
-            <div id="content-action" class="my-1 flex flex-col items-center justify-center">
-              <!-- JS 動態填入 -->
-            </div>
-            <div id="hint-action" class="text-[11px] sm:text-xs font-bold text-rose-900 bg-rose-100/90 px-2.5 py-0.5 rounded-full">🔄 點擊更換</div>
-          </button>
-
-          <div class="flex justify-around w-3/4 -mt-2 z-10 pointer-events-none">
-            <div class="wheel"></div>
-            <div class="wheel"></div>
-          </div>
-        </div>
-
       </div>
 
-      <!-- 底部火車路軌（桌面/橫向平板顯示） -->
-      <div class="hidden lg:block railway-track w-full rounded-full mt-1"></div>
+      <!-- 鐵軌 -->
+      <div class="railway-track"></div>
     </section>
 
-    <!-- ==================== 模式二中下方：4 張打亂順序的詞語選項卡 / 過關句子 ==================== -->
-    <section id="mode2BottomArea" class="hidden">
-      <div class="bg-white/90 rounded-3xl border-4 border-sky-200 p-3.5 sm:p-4 shadow-md">
-        <!-- 4 張打亂的選項詞卡（嚴格只有 4 張） -->
-        <div id="challengeCardsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
-          <!-- JS 動態填入 4 張詞卡 -->
-        </div>
+    <!-- ==================== 模式二下方：4 張選項卡 / 過關成果卡片 ==================== -->
+    <section id="challengeBottomSection" class="challenge-panel hidden">
+      <div id="choicesGrid" class="choices-grid"></div>
 
-        <!-- 過關後的完整句子顯示（純展示，必須按頂部「下一題」按鈕） -->
-        <div id="challengeSuccessBox" class="hidden text-center space-y-2 py-1 rounded-2xl">
-          <div class="text-lg sm:text-2xl font-black text-emerald-600 animate-pop">
-            🎉 太棒了！你成功排好了四素句，獲得一顆大星星 ⭐
-          </div>
-          <div id="challengeSentenceDisplay" class="text-xl sm:text-3xl font-black leading-relaxed flex flex-wrap items-center justify-center gap-y-1.5 bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-3">
-            <!-- JS 動態填入完整句子 -->
-          </div>
+      <div id="resultBox" class="result-box hidden">
+        <div id="resultTitle" class="result-title animate-pop">🌟 完成四素句！獲得一顆大星星 ⭐</div>
+        <div class="result-sentence-wrap">
+          <div id="resultSentenceDisplay" class="sentence-display"></div>
+        </div>
+        <div style="width:100%;">
+          <div class="result-breakdown-title">📋 四素句分類表</div>
+          <div id="resultBreakdownGrid" class="breakdown-grid" style="border-top:none; padding-top:0;"></div>
         </div>
       </div>
     </section>
@@ -378,107 +1524,43 @@
   </main>
 
   <!-- ==================== 家長自訂詞庫彈窗 ==================== -->
-  <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white rounded-3xl border-4 border-purple-300 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-pop">
-      <!-- 彈窗標題 -->
-      <div class="bg-purple-100 px-5 py-3.5 flex items-center justify-between border-b-2 border-purple-200">
-        <h2 class="text-xl font-black text-purple-900 flex items-center gap-2">
-          <span>✏️</span>
-          <span>家長自訂詞庫</span>
-        </h2>
-        <button type="button" onclick="closeCustomModal()" class="w-9 h-9 rounded-full bg-white hover:bg-purple-200 text-purple-900 font-black text-lg flex items-center justify-center shadow-sm">✕</button>
+  <div id="customModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+    <div class="modal-box animate-pop">
+      <div class="modal-header">
+        <h2 id="customModalTitle" class="modal-title">✏️ 自訂詞庫</h2>
+        <button id="closeCustomBtn" type="button" class="modal-close" aria-label="關閉">✕</button>
       </div>
 
-      <!-- 彈窗分頁 -->
-      <div class="px-4 pt-3 bg-purple-50/50 border-b border-purple-100 flex gap-2">
-        <button id="customTabPerson" type="button" onclick="switchCustomTab('person')" class="flex-1 py-2 rounded-t-xl font-black text-sm border-b-4 border-purple-500 text-purple-900 bg-white">
-          🧒 新增人物名字
-        </button>
-        <button id="customTabSentence" type="button" onclick="switchCustomTab('sentence')" class="flex-1 py-2 rounded-t-xl font-black text-sm border-b-4 border-transparent text-slate-500 hover:text-purple-800">
-          📝 新增完整四素句
-        </button>
-      </div>
-
-      <!-- 彈窗內容 -->
-      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
-
-        <!-- 分頁一：新增人物名字 -->
-        <div id="customPanelPerson" class="space-y-3 bg-purple-50/70 p-4 rounded-2xl border-2 border-purple-100">
-          <p class="text-xs sm:text-sm text-slate-600">
-            💡 加入小朋友的名字或家人稱呼（例如：「小明」、「表哥和我」），系統會自動加入家庭日常情景中。
-          </p>
-          <div class="grid grid-cols-3 gap-2">
-            <div class="col-span-1">
-              <label class="block text-xs font-black text-purple-900 mb-1">圖案</label>
-              <input id="customPersonEmoji" type="text" value="🧒" maxlength="4" class="w-full text-center text-2xl bg-white border-2 border-purple-200 rounded-xl py-2 focus:outline-none focus:border-purple-500" />
-            </div>
-            <div class="col-span-2">
-              <label class="block text-xs font-black text-purple-900 mb-1">人物名稱</label>
-              <input id="customPersonText" type="text" placeholder="例如：小明、心心和我" maxlength="10" class="w-full text-base font-bold bg-white border-2 border-purple-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-purple-500" />
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-1.5 items-center">
-            <span class="text-xs font-bold text-slate-500 mr-1">快速選擇：</span>
-            <button type="button" onclick="pickPersonEmoji('👧')" class="text-xl hover:scale-125 transition">👧</button>
-            <button type="button" onclick="pickPersonEmoji('👦')" class="text-xl hover:scale-125 transition">👦</button>
-            <button type="button" onclick="pickPersonEmoji('🧒')" class="text-xl hover:scale-125 transition">🧒</button>
-            <button type="button" onclick="pickPersonEmoji('👶')" class="text-xl hover:scale-125 transition">👶</button>
-            <button type="button" onclick="pickPersonEmoji('👩')" class="text-xl hover:scale-125 transition">👩</button>
-            <button type="button" onclick="pickPersonEmoji('👨')" class="text-xl hover:scale-125 transition">👨</button>
-            <button type="button" onclick="pickPersonEmoji('👵')" class="text-xl hover:scale-125 transition">👵</button>
-            <button type="button" onclick="pickPersonEmoji('👴')" class="text-xl hover:scale-125 transition">👴</button>
-          </div>
-          <div class="flex justify-end">
-            <button type="button" onclick="addCustomPerson()" class="btn-3d bg-purple-600 hover:bg-purple-500 text-white font-black px-5 py-2 rounded-xl shadow-[0_3px_0_#581C87]">
-              ＋ 新增人物
-            </button>
+      <div class="modal-body">
+        <div class="form-section">
+          <h3>🧒 1. 新增人物名字</h3>
+          <p class="form-desc">加入小朋友的名字或家人稱呼（例如：「樂樂」、「我和表哥」），會自動套用於家庭生活情景。</p>
+          <div class="form-row">
+            <input id="customPersonInput" type="text" class="input-field" placeholder="例如：樂樂、心心和我" maxlength="10" />
+            <button id="addPersonBtn" type="button" class="btn-3d btn-purple" style="white-space:nowrap;">＋ 新增</button>
           </div>
         </div>
 
-        <!-- 分頁二：新增完整四素句 -->
-        <div id="customPanelSentence" class="hidden space-y-3 bg-purple-50/70 p-4 rounded-2xl border-2 border-purple-100">
-          <p class="text-xs sm:text-sm text-slate-600">
-            💡 自行輸入一組完整且合乎邏輯的四素句（時間＋人物＋地點＋事情），讓小朋友練習貼近自己生活的句子。
-          </p>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-black text-amber-800 mb-1">🟡 時間（什麼時候）</label>
-              <input id="csTime" type="text" placeholder="例如：星期六" maxlength="10" class="w-full text-sm font-bold bg-white border-2 border-amber-200 rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-black text-sky-800 mb-1">🔵 人物（誰）</label>
-              <input id="csPerson" type="text" placeholder="例如：爸爸和我" maxlength="10" class="w-full text-sm font-bold bg-white border-2 border-sky-200 rounded-xl px-3 py-2 focus:outline-none focus:border-sky-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-black text-emerald-800 mb-1">🟢 地點（在哪裏）</label>
-              <input id="csPlace" type="text" placeholder="例如：在書店" maxlength="10" class="w-full text-sm font-bold bg-white border-2 border-emerald-200 rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-black text-rose-800 mb-1">🔴 事情（做什麼）</label>
-              <input id="csAction" type="text" placeholder="例如：買故事書" maxlength="12" class="w-full text-sm font-bold bg-white border-2 border-rose-200 rounded-xl px-3 py-2 focus:outline-none focus:border-rose-500" />
-            </div>
+        <div class="form-section">
+          <h3>📝 2. 新增完整四素句</h3>
+          <p class="form-desc">輸入一組完整且合乎邏輯的四素句（四欄皆須填寫），成為專屬練習題。</p>
+          <div class="form-grid-2">
+            <input id="csTime" type="text" class="input-field" placeholder="🟡 時間（例：星期天）" maxlength="10" />
+            <input id="csPerson" type="text" class="input-field" placeholder="🔵 人物（例：爸爸和我）" maxlength="10" />
+            <input id="csPlace" type="text" class="input-field" placeholder="🟢 地點（例：在書店裏）" maxlength="10" />
+            <input id="csAction" type="text" class="input-field" placeholder="🔴 事情（例：看繪本）" maxlength="12" />
           </div>
-          <div class="flex justify-end">
-            <button type="button" onclick="addCustomSentence()" class="btn-3d bg-purple-600 hover:bg-purple-500 text-white font-black px-5 py-2 rounded-xl shadow-[0_3px_0_#581C87]">
-              ＋ 新增句子
-            </button>
-          </div>
+          <button id="addSentenceBtn" type="button" class="btn-3d btn-purple">＋ 新增四素句</button>
         </div>
 
-        <!-- 錯誤提示 -->
-        <div id="customFormError" class="text-xs font-bold text-rose-600 hidden px-1"></div>
+        <div id="customFormError" class="form-error hidden"></div>
 
-        <!-- 已新增的自訂內容清單與恢復預設按鈕 -->
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-black text-slate-700">已新增的自訂內容：</h3>
-            <button type="button" onclick="resetCustomData()" class="text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg transition">
-              🔄 恢復預設
-            </button>
+          <div class="custom-list-header">
+            <strong style="font-size:0.88rem;">已新增的自訂內容：</strong>
+            <button id="resetDefaultBtn" type="button" class="btn-3d btn-reset-default">🔄 恢復預設詞庫</button>
           </div>
-          <div id="customItemsList" class="space-y-1.5 max-h-44 overflow-y-auto">
-            <!-- JS 動態填入 -->
-          </div>
+          <div id="customList" class="custom-list"></div>
         </div>
       </div>
     </div>
@@ -486,1070 +1568,1409 @@
 
   <!-- ==================== 核心邏輯 Script ==================== -->
   <script>
-    // ==========================================
-    // 1. 14 個嚴格驗證的合理情景邏輯引擎 (Make Sense Engine)
-    //    每個情景內任意「時間 × 人物 × 地點 × 事情」皆 100% 合理
-    // ==========================================
-    const BASE_SCENARIOS = [
-      {
-        id: 'park',
-        name: '公園',
-        allowFamilyPerson: true,
-        times: [{ t: '星期天', e: '📅' }, { t: '下午', e: '🌤️' }, { t: '放學後', e: '🎒' }, { t: '假期時', e: '🎈' }],
-        people: [{ t: '哥哥和我', e: '👦🧒' }, { t: '爸爸和我', e: '👨🧒' }, { t: '媽媽和我', e: '👩🧒' }, { t: '我們一家人', e: '👨‍👩‍👧‍👦' }],
-        place: { t: '在公園', e: '🌳' },
-        actions: [{ t: '踏單車', e: '🚲' }, { t: '盪鞦韆', e: '🛝' }, { t: '散步', e: '🚶' }, { t: '踢足球', e: '⚽' }, { t: '放風箏', e: '🪁' }]
-      },
-      {
-        id: 'supermarket',
-        name: '超級市場',
-        allowFamilyPerson: true,
-        times: [{ t: '星期六', e: '📅' }, { t: '星期天', e: '☀️' }, { t: '下午', e: '🌤️' }, { t: '傍晚時分', e: '🌇' }],
-        people: [{ t: '媽媽和我', e: '👩🧒' }, { t: '爸爸和我', e: '👨🧒' }, { t: '婆婆和我', e: '👵🧒' }, { t: '我們一家人', e: '👨‍👩‍👧‍👦' }],
-        place: { t: '在超級市場', e: '🛒' },
-        actions: [{ t: '買水果', e: '🍎' }, { t: '買麵包', e: '🍞' }, { t: '買牛奶', e: '🥛' }, { t: '買蔬菜', e: '🥦' }, { t: '買餅乾', e: '🍪' }]
-      },
-      {
-        id: 'classroom',
-        name: '學校課室',
-        allowFamilyPerson: false,
-        times: [{ t: '早上', e: '🌅' }, { t: '上午', e: '☀️' }, { t: '上課時', e: '🔔' }],
-        people: [{ t: '我和同學', e: '👧👦' }, { t: '陳老師和我', e: '👩‍🏫🧒' }, { t: '同學們', e: '👫' }, { t: '我', e: '🧒' }],
-        place: { t: '在課室', e: '🏫' },
-        actions: [{ t: '專心上課', e: '📖' }, { t: '唱歌', e: '🎵' }, { t: '畫圖畫', e: '🎨' }, { t: '聽故事', e: '📚' }, { t: '做手工', e: '✂️' }]
-      },
-      {
-        id: 'beach',
-        name: '海灘',
-        allowFamilyPerson: true,
-        times: [{ t: '星期天', e: '☀️' }, { t: '星期六', e: '📅' }, { t: '夏天的下午', e: '⛱️' }, { t: '假期時', e: '🎈' }],
-        people: [{ t: '爸爸和我', e: '👨🧒' }, { t: '媽媽和我', e: '👩🧒' }, { t: '哥哥和我', e: '👦🧒' }, { t: '我們一家人', e: '👨‍👩‍👧‍👦' }],
-        place: { t: '在海灘', e: '🏖️' },
-        actions: [{ t: '堆沙堡', e: '🏰' }, { t: '游泳', e: '🏊' }, { t: '撿貝殼', e: '🐚' }, { t: '玩水', e: '💦' }]
-      },
-      {
-        id: 'home_morning',
-        name: '家裏（早晨）',
-        allowFamilyPerson: true,
-        times: [{ t: '早上', e: '🌅' }, { t: '每天早上', e: '⏰' }, { t: '起床後', e: '🛏️' }],
-        people: [{ t: '我', e: '🧒' }, { t: '弟弟和我', e: '👦🧒' }, { t: '爸爸和我', e: '👨🧒' }, { t: '媽媽和我', e: '👩🧒' }],
-        place: { t: '在家裏', e: '🏠' },
-        actions: [{ t: '吃早餐', e: '🥞' }, { t: '刷牙洗臉', e: '🪥' }, { t: '喝牛奶', e: '🥛' }, { t: '穿衣服', e: '👕' }]
-      },
-      {
-        id: 'home_afternoon',
-        name: '家裏（下午）',
-        allowFamilyPerson: true,
-        times: [{ t: '放學後', e: '🎒' }, { t: '下午', e: '🌤️' }, { t: '星期天', e: '📅' }],
-        people: [{ t: '我', e: '🧒' }, { t: '哥哥和我', e: '👦🧒' }, { t: '姐姐和我', e: '👧🧒' }, { t: '媽媽和我', e: '👩🧒' }],
-        place: { t: '在家裏', e: '🏠' },
-        actions: [{ t: '做功課', e: '✏️' }, { t: '看圖書', e: '📖' }, { t: '玩積木', e: '🧱' }, { t: '畫圖畫', e: '🖍️' }, { t: '拼拼圖', e: '🧩' }]
-      },
-      {
-        id: 'home_night',
-        name: '家裏（晚上）',
-        allowFamilyPerson: true,
-        times: [{ t: '晚上', e: '🌙' }, { t: '昨晚', e: '✨' }, { t: '晚飯後', e: '🍽️' }],
-        people: [{ t: '我', e: '🧒' }, { t: '爸爸和我', e: '👨🧒' }, { t: '媽媽和我', e: '👩🧒' }, { t: '弟弟和我', e: '👦🧒' }],
-        place: { t: '在家裏', e: '🏠' },
-        actions: [{ t: '看故事書', e: '📚' }, { t: '聽故事', e: '🎧' }, { t: '洗澡', e: '🛁' }, { t: '刷牙', e: '🪥' }, { t: '準備睡覺', e: '😴' }]
-      },
-      {
-        id: 'library',
-        name: '圖書館',
-        allowFamilyPerson: true,
-        times: [{ t: '星期六', e: '📅' }, { t: '星期天', e: '☀️' }, { t: '下午', e: '🌤️' }, { t: '放學後', e: '🎒' }],
-        people: [{ t: '媽媽和我', e: '👩🧒' }, { t: '爸爸和我', e: '👨🧒' }, { t: '姐姐和我', e: '👧🧒' }, { t: '我和同學', e: '👧👦' }],
-        place: { t: '在圖書館', e: '📚' },
-        actions: [{ t: '看故事書', e: '📖' }, { t: '借圖書', e: '📕' }, { t: '安靜地閱讀', e: '🤫' }, { t: '看繪本', e: '🖼️' }]
-      },
-      {
-        id: 'teahouse',
-        name: '茶樓',
-        allowFamilyPerson: true,
-        times: [{ t: '星期天早上', e: '☀️' }, { t: '星期六早上', e: '📅' }, { t: '假日早上', e: '🎈' }],
-        people: [{ t: '爺爺、奶奶和我', e: '👴👵🧒' }, { t: '爸爸、媽媽和我', e: '👨‍👩‍👦' }, { t: '我們一家人', e: '👨‍👩‍👧‍👦' }],
-        place: { t: '在茶樓', e: '🫖' },
-        actions: [{ t: '喝茶', e: '🍵' }, { t: '吃點心', e: '🥟' }, { t: '吃蝦餃', e: '🦐' }, { t: '吃叉燒包', e: '🥯' }]
-      },
-      {
-        id: 'restaurant',
-        name: '餐廳',
-        allowFamilyPerson: true,
-        times: [{ t: '中午', e: '☀️' }, { t: '晚上', e: '🌙' }, { t: '星期天', e: '📅' }, { t: '假日', e: '🎈' }],
-        people: [{ t: '爸爸和我', e: '👨🧒' }, { t: '媽媽和我', e: '👩🧒' }, { t: '我們一家人', e: '👨‍👩‍👧‍👦' }],
-        place: { t: '在餐廳', e: '🍽️' },
-        actions: [{ t: '吃意粉', e: '🍝' }, { t: '吃薄餅', e: '🍕' }, { t: '喝果汁', e: '🧃' }, { t: '吃飯', e: '🍚' }, { t: '吃雪糕', e: '🍦' }]
-      },
-      {
-        id: 'zoo',
-        name: '動物園',
-        allowFamilyPerson: true,
-        times: [{ t: '星期天', e: '☀️' }, { t: '假期時', e: '🎈' }, { t: '晴朗的早上', e: '🌤️' }, { t: '下午', e: '🌞' }],
-        people: [{ t: '爸爸和我', e: '👨🧒' }, { t: '媽媽和我', e: '👩🧒' }, { t: '我們一家人', e: '👨‍👩‍👧‍👦' }, { t: '老師和同學', e: '👩‍🏫👫' }],
-        place: { t: '在動物園', e: '🦁' },
-        actions: [{ t: '看大熊貓', e: '🐼' }, { t: '看長頸鹿', e: '🦒' }, { t: '看小猴子', e: '🐒' }, { t: '拍照留念', e: '📷' }]
-      },
-      {
-        id: 'pool',
-        name: '游泳池',
-        allowFamilyPerson: true,
-        times: [{ t: '夏天的下午', e: '☀️' }, { t: '星期天', e: '📅' }, { t: '星期六早上', e: '🌤️' }, { t: '假期時', e: '🎈' }],
-        people: [{ t: '爸爸和我', e: '👨🧒' }, { t: '媽媽和我', e: '👩🧒' }, { t: '哥哥和我', e: '👦🧒' }, { t: '教練和我', e: '🏊🧒' }],
-        place: { t: '在游泳池', e: '🏊' },
-        actions: [{ t: '游泳', e: '🏊‍♂️' }, { t: '學游泳', e: '🛟' }, { t: '玩水', e: '💦' }, { t: '踢水', e: '🌊' }]
-      },
-      {
-        id: 'playground',
-        name: '遊樂場',
-        allowFamilyPerson: true,
-        times: [{ t: '放學後', e: '🎒' }, { t: '下午', e: '🌤️' }, { t: '星期天', e: '☀️' }, { t: '假日', e: '🎈' }],
-        people: [{ t: '我和妹妹', e: '🧒👧' }, { t: '哥哥和我', e: '👦🧒' }, { t: '爸爸和我', e: '👨🧒' }, { t: '我和好朋友', e: '👫' }],
-        place: { t: '在遊樂場', e: '🎠' },
-        actions: [{ t: '玩滑梯', e: '🛝' }, { t: '盪鞦韆', e: '⛓️' }, { t: '玩翹翹板', e: '⚖️' }, { t: '爬攀登架', e: '🧗' }]
-      },
-      {
-        id: 'bakery',
-        name: '麵包店',
-        allowFamilyPerson: true,
-        times: [{ t: '早上', e: '🌅' }, { t: '放學後', e: '🎒' }, { t: '下午', e: '🌤️' }],
-        people: [{ t: '媽媽和我', e: '👩🧒' }, { t: '爸爸和我', e: '👨🧒' }, { t: '婆婆和我', e: '👵🧒' }],
-        place: { t: '在麵包店', e: '🥐' },
-        actions: [{ t: '買菠蘿包', e: '🥖' }, { t: '買蛋撻', e: '🥧' }, { t: '買蛋糕', e: '🍰' }, { t: '買麵包', e: '🍞' }]
-      }
-    ];
+    (function () {
+      'use strict';
 
-    const ORDER = ['time', 'person', 'place', 'action'];
-    const CATEGORY_META = {
-      time:   { label: '時間', question: '什麼時候', icon: '🟡', borderClass: 'border-amber-400 bg-amber-50' },
-      person: { label: '人物', question: '誰',       icon: '🔵', borderClass: 'border-sky-400 bg-sky-50' },
-      place:  { label: '地點', question: '在哪裏',   icon: '🟢', borderClass: 'border-emerald-400 bg-emerald-50' },
-      action: { label: '事情', question: '做什麼',   icon: '🔴', borderClass: 'border-rose-400 bg-rose-50' }
-    };
-
-    // ==========================================
-    // 2. 應用程式狀態與 localStorage
-    // ==========================================
-    let state = {
-      mode: 'free',     // 'free' | 'challenge'
-      lang: 'zh-HK',    // 'zh-HK' | 'zh-CN'
-      muted: false,
-      colorHint: false,
-      stars: 0,
-      isAnimating: false,
-      // 模式一狀態
-      scenarioIdx: 0,
-      timeIdx: 0,
-      personIdx: 0,
-      actionIdx: 0,
-      // 模式二挑戰狀態
-      challenge: {
-        target: null,
-        options: [],
-        placed: { time: null, person: null, place: null, action: null },
-        stepIndex: 0,
-        completed: false
-      },
-      // 家長自訂資料
-      customPersons: [],    // [{ t, e }]
-      customSentences: [],  // [{ time, person, place, action }]
-      customTab: 'person'
-    };
-
-    function loadSavedData() {
-      try {
-        const s = localStorage.getItem('k2_train_stars_v2');
-        if (s) state.stars = parseInt(s, 10) || 0;
-
-        const cp = localStorage.getItem('k2_train_custom_persons_v2');
-        if (cp) {
-          const parsed = JSON.parse(cp);
-          if (Array.isArray(parsed)) state.customPersons = parsed;
-        }
-
-        const cs = localStorage.getItem('k2_train_custom_sentences_v2');
-        if (cs) {
-          const parsed = JSON.parse(cs);
-          if (Array.isArray(parsed)) state.customSentences = parsed;
-        }
-      } catch (err) {
-        console.warn('讀取本地儲存失敗:', err);
-      }
-      document.getElementById('starCount').textContent = state.stars;
-    }
-
-    function saveStars() {
-      try { localStorage.setItem('k2_train_stars_v2', String(state.stars)); } catch (err) {}
-      document.getElementById('starCount').textContent = state.stars;
-    }
-
-    function saveCustomData() {
-      try {
-        localStorage.setItem('k2_train_custom_persons_v2', JSON.stringify(state.customPersons));
-        localStorage.setItem('k2_train_custom_sentences_v2', JSON.stringify(state.customSentences));
-      } catch (err) {}
-    }
-
-    // 取得所有情景（14 個內置情景 + 家長自訂完整四素句）
-    function getAllScenarios() {
-      const customAsScenarios = state.customSentences.map((cs, i) => ({
-        id: `custom_${i}`,
-        name: '自訂情景',
-        allowFamilyPerson: false,
-        times: [{ t: cs.time, e: '🕒' }],
-        people: [{ t: cs.person, e: '🧒' }],
-        place: { t: cs.place, e: '📍' },
-        actions: [{ t: cs.action, e: '✨' }]
-      }));
-      return [...BASE_SCENARIOS, ...customAsScenarios];
-    }
-
-    // 取得指定情景中合法的人物列表（自動合併家庭自訂人物）
-    function getScenarioPeople(sc) {
-      if (sc.allowFamilyPerson && state.customPersons.length > 0) {
-        return [...sc.people, ...state.customPersons];
-      }
-      return sc.people;
-    }
-
-    // 取得模式一目前的四素句物件
-    function getCurrentFreeSentence() {
-      const all = getAllScenarios();
-      if (state.scenarioIdx >= all.length) state.scenarioIdx = 0;
-      const sc = all[state.scenarioIdx];
-      const people = getScenarioPeople(sc);
-
-      const tIdx = state.timeIdx % sc.times.length;
-      const pIdx = state.personIdx % people.length;
-      const aIdx = state.actionIdx % sc.actions.length;
-
-      return {
-        scenarioName: sc.name,
-        time: sc.times[tIdx],
-        person: people[pIdx],
-        place: sc.place,
-        action: sc.actions[aIdx]
+      /* ========================================================
+         1. 詞語圖案對照與 14 個 100% 合乎邏輯的香港情景
+      ======================================================== */
+      const EMOJI_MAP = {
+        '星期天': '☀️', '早上': '🌅', '下午': '🌤️', '放學後': '🎒', '傍晚': '🌇',
+        '上午': '🌞', '上課時': '🔔', '夏天': '⛱️', '假日': '🎈', '清晨': '🌄',
+        '星期天早上': '☀️', '星期六下午': '🌤️', '晚上': '🌙', '吃過晚飯後': '🍽️',
+        '睡覺前': '🛏️', '星期六': '📅', '假日早上': '🎈', '中午': '🕛',
+        '我': '🧒', '我和哥哥': '👦🧒', '我和妹妹': '👧🧒', '爸爸和我': '👨🧒',
+        '媽媽和我': '👩🧒', '爺爺和我': '👴🧒', '奶奶和我': '👵🧒', '我和媽媽': '🧒👩',
+        '我和同學': '👧👦', '老師和同學': '👩‍🏫👫', '小明': '👦', '我和弟弟': '🧒👦',
+        '一家人': '👨‍👩‍👧‍👦', '我和姐姐': '🧒👧', '姐姐和我': '👧🧒', '婆婆和我': '👵🧒',
+        '爸爸和媽媽': '👨👩', '我和朋友': '👫', '爸爸': '👨', '媽媽': '👩',
+        '在公園': '🌳', '在超級市場': '🛒', '在課室裏': '🏫', '在海灘上': '🏖️',
+        '在家裏': '🏠', '在圖書館裏': '📚', '在茶樓裏': '🫖', '在餐廳裏': '🍽️',
+        '在動物園裏': '🦁', '在游泳池裏': '🏊', '在遊樂場裏': '🎠', '在麵包店裏': '🥐',
+        '踏單車': '🚲', '散步': '🚶', '吹泡泡': '🫧', '踢足球': '⚽', '捉迷藏': '🙈', '玩滑梯': '🛝',
+        '買水果': '🍎', '買麵包': '🍞', '買牛奶': '🥛', '買蔬菜': '🥬', '選購零食': '🍪',
+        '專心聽課': '👂', '看圖書': '📖', '畫圖畫': '🖍️', '唱歌': '🎵', '做手工': '✂️', '寫字': '✏️',
+        '堆沙堡': '🏰', '拾貝殼': '🐚', '游泳': '🏊', '玩沙子': '🪣', '吹海風': '🌊',
+        '刷牙洗臉': '🪥', '吃早餐': '🥞', '喝牛奶': '🥛', '整理書包': '🎒', '穿衣服': '👕',
+        '看故事書': '📖', '拼積木': '🧱', '畫畫': '🎨', '做功課': '✏️', '玩玩具': '🧸',
+        '聽故事': '🎧', '洗澡': '🛁', '看電視': '📺', '刷牙': '🪥', '準備睡覺': '😴',
+        '借故事書': '📕', '靜靜地閱讀': '🤫', '找繪本': '📚',
+        '吃點心': '🥟', '喝茶': '🍵', '吃蝦餃': '🦐', '吃叉燒包': '🥯',
+        '吃午飯': '🍚', '吃晚飯': '🍲', '吃意大利粉': '🍝', '喝果汁': '🧃',
+        '看大熊貓': '🐼', '看長頸鹿': '🦒', '看小猴子': '🐒', '拍照片': '📷', '認識動物': '🐾',
+        '學游泳': '🛟', '玩水': '💦', '踢水花': '🌊', '練習換氣': '🥽',
+        '盪鞦韆': '⛓️', '玩翹翹板': '⚖️', '爬繩網': '🧗',
+        '買菠蘿包': '🥖', '買蛋撻': '🥧', '選購麵包': '🥐', '買生日蛋糕': '🎂'
       };
-    }
 
-    // ==========================================
-    // 3. Web Audio API 輕快音效合成器
-    // ==========================================
-    let audioCtx = null;
-
-    function getAudioCtx() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioCtx = new AudioContextClass();
+      function getEmoji(word, fallback) {
+        return EMOJI_MAP[word] || fallback;
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
+
+      const BASE_SCENARIOS = [
+        {
+          id: 'park', name: '公園', allowCustomPerson: true,
+          times: ['星期天', '早上', '下午', '放學後', '傍晚'],
+          people: ['我', '我和哥哥', '我和妹妹', '爸爸和我', '媽媽和我', '爺爺和我'],
+          place: '在公園',
+          actions: ['踏單車', '散步', '吹泡泡', '踢足球', '捉迷藏', '玩滑梯']
+        },
+        {
+          id: 'supermarket', name: '超級市場', allowCustomPerson: true,
+          times: ['星期天', '早上', '下午', '傍晚'],
+          people: ['媽媽和我', '爸爸和我', '奶奶和我', '我和媽媽'],
+          place: '在超級市場',
+          actions: ['買水果', '買麵包', '買牛奶', '買蔬菜', '選購零食']
+        },
+        {
+          id: 'classroom', name: '學校課室', allowCustomPerson: false,
+          times: ['早上', '上午', '上課時'],
+          people: ['我', '我和同學', '老師和同學', '小明'],
+          place: '在課室裏',
+          actions: ['專心聽課', '看圖書', '畫圖畫', '唱歌', '做手工', '寫字']
+        },
+        {
+          id: 'beach', name: '海灘', allowCustomPerson: true,
+          times: ['星期天', '夏天', '下午', '假日'],
+          people: ['爸爸和我', '我和弟弟', '一家人', '我和姐姐'],
+          place: '在海灘上',
+          actions: ['堆沙堡', '拾貝殼', '游泳', '玩沙子', '吹海風']
+        },
+        {
+          id: 'home_morning', name: '家裏（早晨）', allowCustomPerson: true,
+          times: ['早上', '清晨', '星期天早上'],
+          people: ['我', '爸爸', '媽媽', '我和妹妹'],
+          place: '在家裏',
+          actions: ['刷牙洗臉', '吃早餐', '喝牛奶', '整理書包', '穿衣服']
+        },
+        {
+          id: 'home_day', name: '家裏（日間）', allowCustomPerson: true,
+          times: ['放學後', '下午', '星期六下午'],
+          people: ['我', '我和哥哥', '姐姐和我', '媽媽和我'],
+          place: '在家裏',
+          actions: ['看故事書', '拼積木', '畫畫', '做功課', '玩玩具']
+        },
+        {
+          id: 'home_night', name: '家裏（晚間）', allowCustomPerson: true,
+          times: ['晚上', '吃過晚飯後', '睡覺前'],
+          people: ['我', '爸爸和我', '媽媽和我', '一家人'],
+          place: '在家裏',
+          actions: ['聽故事', '洗澡', '看電視', '刷牙', '準備睡覺']
+        },
+        {
+          id: 'library', name: '圖書館', allowCustomPerson: true,
+          times: ['星期六', '星期天', '下午', '放學後'],
+          people: ['媽媽和我', '爸爸和我', '我和姐姐', '我'],
+          place: '在圖書館裏',
+          actions: ['看圖書', '借故事書', '靜靜地閱讀', '找繪本']
+        },
+        {
+          id: 'teahouse', name: '茶樓', allowCustomPerson: true,
+          times: ['星期天早上', '早上', '假日早上'],
+          people: ['一家人', '爺爺和我', '婆婆和我', '爸爸和媽媽'],
+          place: '在茶樓裏',
+          actions: ['吃點心', '喝茶', '吃蝦餃', '吃叉燒包']
+        },
+        {
+          id: 'restaurant', name: '餐廳', allowCustomPerson: true,
+          times: ['中午', '晚上', '星期天', '放學後'],
+          people: ['一家人', '爸爸和我', '媽媽和我', '我和哥哥'],
+          place: '在餐廳裏',
+          actions: ['吃午飯', '吃晚飯', '吃意大利粉', '喝果汁']
+        },
+        {
+          id: 'zoo', name: '動物園', allowCustomPerson: true,
+          times: ['星期天', '假日', '上午', '下午'],
+          people: ['一家人', '爸爸和我', '媽媽和我', '我和妹妹'],
+          place: '在動物園裏',
+          actions: ['看大熊貓', '看長頸鹿', '看小猴子', '拍照片', '認識動物']
+        },
+        {
+          id: 'pool', name: '游泳池', allowCustomPerson: true,
+          times: ['夏天', '星期六', '下午', '星期天'],
+          people: ['爸爸和我', '我和哥哥', '媽媽和我', '我'],
+          place: '在游泳池裏',
+          actions: ['學游泳', '玩水', '踢水花', '練習換氣']
+        },
+        {
+          id: 'playground', name: '遊樂場', allowCustomPerson: true,
+          times: ['放學後', '星期天', '下午', '傍晚'],
+          people: ['我和朋友', '爸爸和我', '媽媽和我', '我和弟弟'],
+          place: '在遊樂場裏',
+          actions: ['盪鞦韆', '玩滑梯', '玩翹翹板', '爬繩網']
+        },
+        {
+          id: 'bakery', name: '麵包店', allowCustomPerson: true,
+          times: ['早上', '放學後', '下午', '星期六'],
+          people: ['媽媽和我', '爸爸和我', '我和妹妹'],
+          place: '在麵包店裏',
+          actions: ['買菠蘿包', '買蛋撻', '選購麵包', '買生日蛋糕']
+        }
+      ];
+
+      const SLOTS = ['time', 'person', 'place', 'action'];
+      const SLOT_META = {
+        time:   { num: 1, name: '時間', label: '什麼時候',   question: '什麼時候？',   icon: '🟡', fallbackEmoji: '⏰', theme: 'theme-time',   bClass: 'b-time' },
+        person: { num: 2, name: '人物', label: '誰人',       question: '誰人？',       icon: '🔵', fallbackEmoji: '🧒', theme: 'theme-person', bClass: 'b-person' },
+        place:  { num: 3, name: '地點', label: '在哪裡',     question: '在哪裡？',     icon: '🟢', fallbackEmoji: '📍', theme: 'theme-place',  bClass: 'b-place' },
+        action: { num: 4, name: '事情', label: '做什麼事情', question: '做什麼事情？', icon: '🔴', fallbackEmoji: '✨', theme: 'theme-action', bClass: 'b-action' }
+      };
+
+      const STORAGE_KEY = 'four_element_train_v4_custom';
+      const STARS_KEY = 'four_element_train_v4_stars';
+
+      /* ========================================================
+         2. 應用程式狀態
+      ======================================================== */
+      const state = {
+        mode: 'free',
+        lang: 'zh-HK',
+        repeatEnabled: true,
+        stars: 0,
+        trainProgress: 0,       // 0..5（達 5 時觸發火車開動出發動畫）
+        isDeparting: false,
+        customPeople: [],
+        customSentences: [],
+
+        free: {
+          scenarioIdx: 0,
+          timeIdx: 0,
+          personIdx: 0,
+          actionIdx: 0
+        },
+
+        challenge: {
+          target: null,
+          options: [],
+          placed: { time: null, person: null, place: null, action: null },
+          step: 0,
+          completed: false,
+          locked: false
+        }
+      };
+
+      /* ========================================================
+         3. 安全儲存 (try/catch)
+      ======================================================== */
+      function loadSavedData() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.customPeople)) state.customPeople = parsed.customPeople;
+            if (Array.isArray(parsed.customSentences)) state.customSentences = parsed.customSentences;
+          }
+        } catch (e) { /* 忽略 */ }
+
+        try {
+          const s = parseInt(window.localStorage.getItem(STARS_KEY), 10);
+          if (!isNaN(s) && s >= 0) state.stars = s;
+        } catch (e) { /* 忽略 */ }
       }
-      return audioCtx;
-    }
 
-    function playTone(freq, type, duration, delay = 0, vol = 0.14) {
-      if (state.muted) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
+      function saveCustomData() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            customPeople: state.customPeople,
+            customSentences: state.customSentences
+          }));
+        } catch (e) { /* 忽略 */ }
+      }
 
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      function saveStars() {
+        try {
+          window.localStorage.setItem(STARS_KEY, String(state.stars));
+        } catch (e) { /* 忽略 */ }
+      }
 
-      gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + delay);
-      osc.stop(ctx.currentTime + delay + duration);
-    }
-
-    const SoundFX = {
-      pop() {
-        playTone(540, 'sine', 0.08, 0, 0.14);
-        playTone(780, 'sine', 0.08, 0.04, 0.12);
-      },
-      whistle() {
-        playTone(587.33, 'triangle', 0.2, 0, 0.15);
-        playTone(739.99, 'triangle', 0.2, 0, 0.11);
-        playTone(587.33, 'triangle', 0.3, 0.24, 0.15);
-        playTone(739.99, 'triangle', 0.3, 0.24, 0.11);
-      },
-      correct() {
-        playTone(523.25, 'sine', 0.13, 0, 0.16);
-        playTone(659.25, 'sine', 0.13, 0.09, 0.16);
-        playTone(783.99, 'sine', 0.24, 0.18, 0.16);
-      },
-      wrong() {
-        playTone(250, 'triangle', 0.14, 0, 0.13);
-        playTone(200, 'triangle', 0.18, 0.11, 0.13);
-      },
-      fanfare() {
-        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
-          playTone(n, 'triangle', 0.24, i * 0.1, 0.15);
+      /* ========================================================
+         4. 情景與句子輔助函式
+      ======================================================== */
+      function getAllScenarios() {
+        const list = BASE_SCENARIOS.map(function (sc) {
+          const peopleList = sc.allowCustomPerson && state.customPeople.length > 0
+            ? sc.people.concat(state.customPeople)
+            : sc.people.slice();
+          return {
+            id: sc.id,
+            name: sc.name,
+            times: sc.times.slice(),
+            people: peopleList,
+            place: sc.place,
+            actions: sc.actions.slice()
+          };
         });
-      }
-    };
 
-    // ==========================================
-    // 4. Web Speech API 語音朗讀與依序亮燈
-    // ==========================================
-    let cachedVoices = [];
-    let highlightTimers = [];
-
-    function loadVoices() {
-      if ('speechSynthesis' in window) {
-        cachedVoices = window.speechSynthesis.getVoices();
-      }
-    }
-    if ('speechSynthesis' in window) {
-      loadVoices();
-      window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
-
-    function clearHighlights() {
-      highlightTimers.forEach(id => clearTimeout(id));
-      highlightTimers = [];
-      ORDER.forEach(cat => {
-        document.getElementById(`car-${cat}`)?.classList.remove('speaking-car');
-        document.getElementById(`word-${cat}`)?.classList.remove('speaking-word');
-        document.getElementById(`cword-${cat}`)?.classList.remove('speaking-word');
-      });
-    }
-
-    function highlightSequence(prefix = 'word') {
-      clearHighlights();
-      ORDER.forEach((cat, idx) => {
-        const t = setTimeout(() => {
-          ORDER.forEach(c => {
-            document.getElementById(`car-${c}`)?.classList.remove('speaking-car');
-            document.getElementById(`${prefix}-${c}`)?.classList.remove('speaking-word');
+        state.customSentences.forEach(function (cs) {
+          list.push({
+            id: cs.id,
+            name: '自訂四素句',
+            times: [cs.time],
+            people: [cs.person],
+            place: cs.place,
+            actions: [cs.action]
           });
-          document.getElementById(`car-${cat}`)?.classList.add('speaking-car');
-          document.getElementById(`${prefix}-${cat}`)?.classList.add('speaking-word');
-        }, idx * 620);
-        highlightTimers.push(t);
-      });
-      const endT = setTimeout(clearHighlights, ORDER.length * 620 + 500);
-      highlightTimers.push(endT);
-    }
+        });
 
-    function speakText(text) {
-      if (state.muted || !('speechSynthesis' in window)) return;
+        return list;
+      }
+
+      function getFreeSentence() {
+        const scenarios = getAllScenarios();
+        if (state.free.scenarioIdx >= scenarios.length) state.free.scenarioIdx = 0;
+        const sc = scenarios[state.free.scenarioIdx];
+        const tIdx = state.free.timeIdx % sc.times.length;
+        const pIdx = state.free.personIdx % sc.people.length;
+        const aIdx = state.free.actionIdx % sc.actions.length;
+        return {
+          scenarioName: sc.name,
+          time: sc.times[tIdx],
+          person: sc.people[pIdx],
+          place: sc.place,
+          action: sc.actions[aIdx]
+        };
+      }
+
+      function buildRandomSentence(avoidKey) {
+        const scenarios = getAllScenarios();
+        for (let attempt = 0; attempt < 20; attempt++) {
+          const sIdx = Math.floor(Math.random() * scenarios.length);
+          const sc = scenarios[sIdx];
+          const tIdx = Math.floor(Math.random() * sc.times.length);
+          const pIdx = Math.floor(Math.random() * sc.people.length);
+          const aIdx = Math.floor(Math.random() * sc.actions.length);
+          const key = sIdx + '-' + tIdx + '-' + pIdx + '-' + aIdx;
+          if (key !== avoidKey || attempt === 19) {
+            return {
+              sIdx: sIdx, tIdx: tIdx, pIdx: pIdx, aIdx: aIdx,
+              sentence: {
+                scenarioName: sc.name,
+                time: sc.times[tIdx],
+                person: sc.people[pIdx],
+                place: sc.place,
+                action: sc.actions[aIdx]
+              }
+            };
+          }
+        }
+        return null;
+      }
+
+      function formatSentenceString(s) {
+        return s.time + '，' + s.person + s.place + s.action + '。';
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ========================================================
+         5. Web Audio API 音效引擎（含火車呠呠聲與蒸氣行駛聲）
+      ======================================================== */
+      let audioCtx = null;
+
+      function getAudioContext() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(freq, startOffset, duration, type, volume) {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime + startOffset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume || 0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) { /* 忽略 */ }
+      }
+
+      const SoundFX = {
+        pop: function () {
+          playTone(540, 0, 0.08, 'sine', 0.12);
+        },
+        ding: function () {
+          playTone(659.25, 0, 0.12, 'sine', 0.16);
+          playTone(880, 0.09, 0.2, 'sine', 0.16);
+        },
+        boing: function () {
+          playTone(260, 0, 0.14, 'triangle', 0.14);
+          playTone(200, 0.11, 0.18, 'triangle', 0.12);
+        },
+        fanfare: function () {
+          playTone(523.25, 0, 0.14, 'triangle', 0.16);
+          playTone(659.25, 0.12, 0.14, 'triangle', 0.16);
+          playTone(783.99, 0.24, 0.14, 'triangle', 0.16);
+          playTone(1046.5, 0.36, 0.36, 'triangle', 0.18);
+        },
+        /* 火車呠呠聲（雙音和弦汽笛兩聲）+ 蒸氣火車咔嚓行駛音效 */
+        trainDepart: function () {
+          try {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const base = ctx.currentTime;
+
+            // 雙音汽笛函式（呠～）
+            function playWhistle(offset, dur) {
+              const freqs = [554.37, 659.25]; // C#5 + E5 清脆火車汽笛
+              freqs.forEach(function (f) {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(f, base + offset);
+                gain.gain.setValueAtTime(0.001, base + offset);
+                gain.gain.linearRampToValueAtTime(0.16, base + offset + 0.04);
+                gain.gain.setValueAtTime(0.15, base + offset + dur - 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, base + offset + dur);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(base + offset);
+                osc.stop(base + offset + dur);
+              });
+            }
+
+            // 兩聲「呠～呠～！」
+            playWhistle(0.02, 0.42);
+            playWhistle(0.56, 0.68);
+
+            // 蒸氣火車節奏「咔嚓咔嚓」白噪音短脈衝（由慢漸快）
+            const bufferSize = Math.floor(ctx.sampleRate * 0.1);
+            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              output[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+            }
+
+            let t = 0.25;
+            let step = 0.28;
+            for (let beat = 0; beat < 13 && t < 3.0; beat++) {
+              const src = ctx.createBufferSource();
+              src.buffer = noiseBuffer;
+              const filter = ctx.createBiquadFilter();
+              filter.type = 'bandpass';
+              filter.frequency.setValueAtTime(beat % 2 === 0 ? 480 : 720, base + t);
+              const gain = ctx.createGain();
+              const vol = Math.max(0.04, 0.16 * (1 - t / 3.4));
+              gain.gain.setValueAtTime(vol, base + t);
+              gain.gain.exponentialRampToValueAtTime(0.001, base + t + 0.09);
+              src.connect(filter);
+              filter.connect(gain);
+              gain.connect(ctx.destination);
+              src.start(base + t);
+
+              t += step;
+              step = Math.max(0.14, step * 0.92);
+            }
+          } catch (e) { /* 忽略音效錯誤 */ }
+        }
+      };
+
+      /* ========================================================
+         6. 防卡死語音與計時器管理引擎
+      ======================================================== */
+      let speechSessionId = 0;
+      let speakStartTimer = null;
+      let speakFallbackTimer = null;
+      let stepDelayTimer = null;
+      let repeatIntervalTimer = null;
+      let departDelayTimer = null;
+      let departFinishTimer = null;
+      let arriveFinishTimer = null;
+      let smokeSpawnInterval = null;
+      let highlightTimers = [];
+      let cachedVoices = [];
+
+      function refreshVoices() {
+        try {
+          if ('speechSynthesis' in window) {
+            cachedVoices = window.speechSynthesis.getVoices() || [];
+          }
+        } catch (e) {
+          cachedVoices = [];
+        }
+      }
+
       try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = state.lang;
-        utter.rate = 0.85;
-        utter.pitch = 1.05;
+        if ('speechSynthesis' in window) {
+          refreshVoices();
+          window.speechSynthesis.onvoiceschanged = refreshVoices;
+        }
+      } catch (e) { /* 忽略 */ }
 
-        if (cachedVoices.length > 0) {
-          let voice = null;
-          if (state.lang === 'zh-HK') {
-            voice = cachedVoices.find(v => v.lang.toLowerCase().includes('zh-hk')) ||
-                    cachedVoices.find(v => v.lang.toLowerCase().includes('yue')) ||
-                    cachedVoices.find(v => v.lang.toLowerCase().includes('zh'));
+      function clearRepeatTimer() {
+        if (repeatIntervalTimer) {
+          clearInterval(repeatIntervalTimer);
+          repeatIntervalTimer = null;
+        }
+      }
+
+      function clearHighlights() {
+        highlightTimers.forEach(function (t) { clearTimeout(t); });
+        highlightTimers = [];
+        SLOTS.forEach(function (slot) {
+          ['car-' + slot, 'fword-' + slot, 'fbreak-' + slot, 'rword-' + slot, 'rbreak-' + slot].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('speaking-highlight');
+          });
+        });
+      }
+
+      function stopTrainAnimationTimers() {
+        if (departDelayTimer) { clearTimeout(departDelayTimer); departDelayTimer = null; }
+        if (departFinishTimer) { clearTimeout(departFinishTimer); departFinishTimer = null; }
+        if (arriveFinishTimer) { clearTimeout(arriveFinishTimer); arriveFinishTimer = null; }
+        if (smokeSpawnInterval) { clearInterval(smokeSpawnInterval); smokeSpawnInterval = null; }
+
+        state.isDeparting = false;
+        const assembly = document.getElementById('trainAssembly');
+        if (assembly) {
+          assembly.classList.remove('is-departing', 'is-arriving');
+        }
+        const departBanner = document.getElementById('departBanner');
+        if (departBanner) {
+          departBanner.classList.add('hidden');
+        }
+        const emitter = document.getElementById('smokeEmitter');
+        if (emitter) {
+          emitter.innerHTML = '<div class="smoke-puff-idle"></div>';
+        }
+      }
+
+      function cancelAllSpeechAndTimers() {
+        speechSessionId += 1;
+        if (speakStartTimer) { clearTimeout(speakStartTimer); speakStartTimer = null; }
+        if (speakFallbackTimer) { clearTimeout(speakFallbackTimer); speakFallbackTimer = null; }
+        if (stepDelayTimer) { clearTimeout(stepDelayTimer); stepDelayTimer = null; }
+        clearRepeatTimer();
+        clearHighlights();
+        stopTrainAnimationTimers();
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) { /* 忽略 */ }
+        return speechSessionId;
+      }
+
+      function pickVoice(lang) {
+        if (!cachedVoices.length) refreshVoices();
+        if (!cachedVoices.length) return null;
+        if (lang === 'zh-HK') {
+          return cachedVoices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf('zh-hk') !== -1; }) ||
+                 cachedVoices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf('yue') !== -1; }) ||
+                 cachedVoices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf('zh') !== -1; }) || null;
+        }
+        return cachedVoices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf('zh-cn') !== -1; }) ||
+               cachedVoices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf('zh-tw') !== -1; }) ||
+               cachedVoices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf('zh') !== -1; }) || null;
+      }
+
+      function speakText(text, sessionId, onDone) {
+        if (sessionId !== speechSessionId) return;
+
+        let doneCalled = false;
+        function finish() {
+          if (doneCalled) return;
+          doneCalled = true;
+          if (speakFallbackTimer) {
+            clearTimeout(speakFallbackTimer);
+            speakFallbackTimer = null;
+          }
+          if (sessionId !== speechSessionId) return;
+          if (typeof onDone === 'function') {
+            onDone();
+          }
+        }
+
+        if (!text) {
+          speakFallbackTimer = setTimeout(finish, 100);
+          return;
+        }
+
+        try {
+          if (!('speechSynthesis' in window)) {
+            speakFallbackTimer = setTimeout(finish, 480);
+            return;
+          }
+
+          window.speechSynthesis.cancel();
+
+          const fallbackMs = Math.max(1200, text.length * 320 + 600);
+          speakFallbackTimer = setTimeout(finish, fallbackMs);
+
+          speakStartTimer = setTimeout(function () {
+            if (sessionId !== speechSessionId) return;
+            try {
+              const utter = new SpeechSynthesisUtterance(text);
+              utter.lang = state.lang;
+              utter.rate = 0.85;
+              utter.pitch = 1.05;
+              const v = pickVoice(state.lang);
+              if (v) utter.voice = v;
+              utter.onend = finish;
+              utter.onerror = finish;
+              window.speechSynthesis.speak(utter);
+            } catch (err) {
+              setTimeout(finish, 480);
+            }
+          }, 40);
+        } catch (err) {
+          setTimeout(finish, 480);
+        }
+      }
+
+      function speakFullSequential(sentence, wordPrefix, breakPrefix, onAllDone) {
+        const sid = cancelAllSpeechAndTimers();
+        const parts = [
+          { slot: 'time',   text: sentence.time },
+          { slot: 'person', text: sentence.person },
+          { slot: 'place',  text: sentence.place },
+          { slot: 'action', text: sentence.action }
+        ];
+
+        function highlightSlot(slot) {
+          clearHighlights();
+          if (!slot) return;
+          ['car-' + slot, wordPrefix + '-' + slot, breakPrefix + '-' + slot].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('speaking-highlight');
+          });
+        }
+
+        function speakPart(idx) {
+          if (sid !== speechSessionId) return;
+          if (idx >= parts.length) {
+            clearHighlights();
+            if (typeof onAllDone === 'function') {
+              onAllDone(sid);
+            }
+            return;
+          }
+          highlightSlot(parts[idx].slot);
+          speakText(parts[idx].text, sid, function () {
+            if (sid !== speechSessionId) return;
+            const t = setTimeout(function () {
+              speakPart(idx + 1);
+            }, 120);
+            highlightTimers.push(t);
+          });
+        }
+
+        speakPart(0);
+      }
+
+      /* ========================================================
+         7. 五彩紙屑慶祝特效
+      ======================================================== */
+      function launchConfetti() {
+        try {
+          const canvas = document.getElementById('confettiCanvas');
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+
+          const colors = ['#facc15', '#38bdf8', '#4ade80', '#fb7185', '#c084fc', '#fb923c'];
+          const pieces = [];
+          for (let i = 0; i < 65; i++) {
+            pieces.push({
+              x: Math.random() * canvas.width,
+              y: -20 - Math.random() * 120,
+              w: 8 + Math.random() * 6,
+              h: 6 + Math.random() * 6,
+              vx: (Math.random() - 0.5) * 4,
+              vy: 3 + Math.random() * 4.5,
+              rot: Math.random() * 360,
+              vrot: (Math.random() - 0.5) * 10,
+              color: colors[i % colors.length]
+            });
+          }
+
+          let frames = 0;
+          function tick() {
+            frames++;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            pieces.forEach(function (p) {
+              p.x += p.vx;
+              p.y += p.vy;
+              p.rot += p.vrot;
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate((p.rot * Math.PI) / 180);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              ctx.restore();
+            });
+            if (frames < 95) {
+              window.requestAnimationFrame(tick);
+            } else {
+              ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+          }
+          window.requestAnimationFrame(tick);
+        } catch (e) { /* 忽略 */ }
+      }
+
+      /* ========================================================
+         8. UI 渲染輔助函式
+      ======================================================== */
+      function setFeedback(text, icon, tone) {
+        const pill = document.getElementById('feedbackPill');
+        const iconEl = document.getElementById('feedbackIcon');
+        const textEl = document.getElementById('feedbackText');
+        if (!pill || !iconEl || !textEl) return;
+        iconEl.textContent = icon || '💡';
+        textEl.textContent = text;
+        pill.className = 'feedback-pill' + (tone ? ' ' + tone : '');
+      }
+
+      function renderProgressDots() {
+        const countEl = document.getElementById('progressCountText');
+        const dotsWrap = document.getElementById('progressDots');
+        if (!countEl || !dotsWrap) return;
+        countEl.textContent = String(state.trainProgress);
+        const dots = dotsWrap.querySelectorAll('.progress-dot');
+        dots.forEach(function (dot, i) {
+          if (i < state.trainProgress) {
+            dot.classList.add('filled');
           } else {
-            voice = cachedVoices.find(v => v.lang.toLowerCase().includes('zh-cn')) ||
-                    cachedVoices.find(v => v.lang.toLowerCase().includes('zh-tw')) ||
-                    cachedVoices.find(v => v.lang.toLowerCase().includes('zh'));
+            dot.classList.remove('filled');
           }
-          if (voice) utter.voice = voice;
-        }
-        window.speechSynthesis.speak(utter);
-      } catch (err) {
-        console.warn('語音朗讀失敗:', err);
-      }
-    }
-
-    function buildSentenceString(s) {
-      return `${s.time.t}，${s.person.t}${s.place.t}${s.action.t}。`;
-    }
-
-    function buildSentenceHTML(s, idPrefix = 'word') {
-      return `
-        <span id="${idPrefix}-time" class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-900 border-b-4 border-amber-400 transition-transform">${s.time.t}</span><span class="text-slate-400 mx-0.5">，</span><span id="${idPrefix}-person" class="inline-block px-2.5 py-0.5 rounded-xl bg-sky-100 text-sky-900 border-b-4 border-sky-400 transition-transform">${s.person.t}</span><span id="${idPrefix}-place" class="inline-block px-2.5 py-0.5 rounded-xl bg-emerald-100 text-emerald-900 border-b-4 border-emerald-400 mx-1 transition-transform">${s.place.t}</span><span id="${idPrefix}-action" class="inline-block px-2.5 py-0.5 rounded-xl bg-rose-100 text-rose-900 border-b-4 border-rose-400 transition-transform">${s.action.t}</span><span class="text-slate-400">。</span>
-      `;
-    }
-
-    function speakFullSentence() {
-      SoundFX.pop();
-      const s = getCurrentFreeSentence();
-      highlightSequence('word');
-      speakText(buildSentenceString(s));
-    }
-
-    function speakChallengeSentence() {
-      if (!state.challenge.target) return;
-      SoundFX.pop();
-      highlightSequence('cword');
-      speakText(buildSentenceString(state.challenge.target));
-    }
-
-    // ==========================================
-    // 5. 頂部控制與模式切換
-    // ==========================================
-    function toggleLanguage() {
-      SoundFX.pop();
-      if (state.lang === 'zh-HK') {
-        state.lang = 'zh-CN';
-        document.getElementById('langIcon').textContent = '🗣️';
-        document.getElementById('langLabel').textContent = '普通話';
-        speakText('普通話');
-      } else {
-        state.lang = 'zh-HK';
-        document.getElementById('langIcon').textContent = '🇭🇰';
-        document.getElementById('langLabel').textContent = '廣東話';
-        speakText('廣東話');
-      }
-    }
-
-    function toggleMute() {
-      state.muted = !state.muted;
-      document.getElementById('muteIcon').textContent = state.muted ? '🔇' : '🔊';
-      if (state.muted && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      } else {
-        SoundFX.pop();
-      }
-    }
-
-    function setFeedback(text, icon = '💡', style = 'normal') {
-      const pill = document.getElementById('feedbackPill');
-      document.getElementById('feedbackIcon').textContent = icon;
-      document.getElementById('feedbackText').textContent = text;
-
-      pill.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-bold text-xs sm:text-sm shadow-sm transition-all border-2 ';
-      if (style === 'error') {
-        pill.className += 'bg-rose-100 border-rose-300 text-rose-800 animate-shake';
-      } else if (style === 'success') {
-        pill.className += 'bg-emerald-100 border-emerald-300 text-emerald-800 animate-pop';
-      } else {
-        pill.className += 'bg-white/90 border-sky-200 text-sky-800';
-      }
-    }
-
-    function switchMode(newMode) {
-      if (state.isAnimating) return;
-      SoundFX.pop();
-      clearHighlights();
-      state.mode = newMode;
-
-      const tab1 = document.getElementById('tabMode1');
-      const tab2 = document.getElementById('tabMode2');
-      const mode1Top = document.getElementById('mode1TopBar');
-      const mode2Top = document.getElementById('mode2TopBar');
-      const mode2Bottom = document.getElementById('mode2BottomArea');
-
-      if (newMode === 'free') {
-        tab1.className = 'flex-1 sm:flex-none px-3.5 sm:px-5 py-1.5 rounded-xl font-black text-sm sm:text-base transition-all flex items-center justify-center gap-1.5 bg-amber-400 text-amber-950 shadow-sm';
-        tab2.className = 'flex-1 sm:flex-none px-3.5 sm:px-5 py-1.5 rounded-xl font-black text-sm sm:text-base transition-all flex items-center justify-center gap-1.5 text-slate-500 hover:bg-white';
-        mode1Top.classList.remove('hidden');
-        mode2Top.classList.add('hidden');
-        mode2Bottom.classList.add('hidden');
-        ORDER.forEach(cat => {
-          const car = document.getElementById(`car-${cat}`);
-          car.classList.remove('opacity-65', 'ring-4', 'ring-white', 'cursor-default');
-          car.classList.add('cursor-pointer');
-        });
-        document.getElementById('trainCarsGrid').classList.remove('animate-chug');
-        renderFreeTrain();
-        setFeedback('點擊任何一節車廂即可更換詞語', '💡');
-      } else {
-        tab2.className = 'flex-1 sm:flex-none px-3.5 sm:px-5 py-1.5 rounded-xl font-black text-sm sm:text-base transition-all flex items-center justify-center gap-1.5 bg-sky-400 text-sky-950 shadow-sm';
-        tab1.className = 'flex-1 sm:flex-none px-3.5 sm:px-5 py-1.5 rounded-xl font-black text-sm sm:text-base transition-all flex items-center justify-center gap-1.5 text-slate-500 hover:bg-white';
-        mode1Top.classList.add('hidden');
-        mode2Top.classList.remove('hidden');
-        mode2Bottom.classList.remove('hidden');
-        ORDER.forEach(cat => {
-          const car = document.getElementById(`car-${cat}`);
-          car.classList.remove('cursor-pointer');
-          car.classList.add('cursor-default');
-        });
-        startNewChallenge();
-      }
-    }
-
-    // ==========================================
-    // 6. 模式一：自由造句小火車
-    // ==========================================
-    function renderFreeTrain() {
-      const s = getCurrentFreeSentence();
-
-      ORDER.forEach(cat => {
-        const item = s[cat];
-        document.getElementById(`content-${cat}`).innerHTML = `
-          <div class="text-5xl sm:text-6xl mb-1 leading-none">${item.e}</div>
-          <div class="text-xl sm:text-2xl font-black tracking-wide text-slate-900">${item.t}</div>
-        `;
-        document.getElementById(`hint-${cat}`).textContent = '🔄 點擊更換';
-      });
-
-      document.getElementById('scenarioTag').textContent = `情景：${s.scenarioName}`;
-      document.getElementById('sentenceDisplay').innerHTML = buildSentenceHTML(s, 'word');
-    }
-
-    function popCar(cat) {
-      const el = document.getElementById(`car-${cat}`);
-      el.classList.remove('animate-pop');
-      void el.offsetWidth;
-      el.classList.add('animate-pop');
-    }
-
-    function handleCarClick(cat) {
-      if (state.isAnimating || state.mode !== 'free') return;
-
-      clearHighlights();
-      const all = getAllScenarios();
-      if (state.scenarioIdx >= all.length) state.scenarioIdx = 0;
-      const sc = all[state.scenarioIdx];
-      const people = getScenarioPeople(sc);
-
-      if (cat === 'time') {
-        state.timeIdx = (state.timeIdx + 1) % sc.times.length;
-        renderFreeTrain();
-        popCar('time');
-        SoundFX.pop();
-        const s = getCurrentFreeSentence();
-        setFeedback(`已更換時間為「${s.time.t}」！`, '🟡');
-        speakText(s.time.t);
-      } else if (cat === 'person') {
-        state.personIdx = (state.personIdx + 1) % people.length;
-        renderFreeTrain();
-        popCar('person');
-        SoundFX.pop();
-        const s = getCurrentFreeSentence();
-        setFeedback(`已更換人物為「${s.person.t}」！`, '🔵');
-        speakText(s.person.t);
-      } else if (cat === 'place') {
-        // 切換至下一個情景，並同步更新為該情景的合理時間、人物與事情
-        state.scenarioIdx = (state.scenarioIdx + 1) % all.length;
-        state.timeIdx = 0;
-        state.personIdx = 0;
-        state.actionIdx = 0;
-        renderFreeTrain();
-        ORDER.forEach(c => popCar(c));
-        SoundFX.pop();
-        const s = getCurrentFreeSentence();
-        setFeedback(`已切換地點為「${s.place.t}」，並自動配對了合適的詞語！`, '🟢', 'success');
-        speakText(s.place.t);
-      } else if (cat === 'action') {
-        state.actionIdx = (state.actionIdx + 1) % sc.actions.length;
-        renderFreeTrain();
-        popCar('action');
-        SoundFX.pop();
-        const s = getCurrentFreeSentence();
-        setFeedback(`已更換事情為「${s.action.t}」！`, '🔴');
-        speakText(s.action.t);
-      }
-    }
-
-    function randomizeSentence() {
-      if (state.isAnimating) return;
-      clearHighlights();
-      SoundFX.whistle();
-
-      const all = getAllScenarios();
-      const prevString = buildSentenceString(getCurrentFreeSentence());
-
-      // 確保抽出的組合與目前不同
-      let attempts = 0;
-      let nextScIdx = state.scenarioIdx;
-      let nextT = 0, nextP = 0, nextA = 0;
-
-      do {
-        nextScIdx = Math.floor(Math.random() * all.length);
-        const sc = all[nextScIdx];
-        const people = getScenarioPeople(sc);
-        nextT = Math.floor(Math.random() * sc.times.length);
-        nextP = Math.floor(Math.random() * people.length);
-        nextA = Math.floor(Math.random() * sc.actions.length);
-        attempts++;
-      } while (
-        attempts < 20 &&
-        `${all[nextScIdx].times[nextT].t}，${getScenarioPeople(all[nextScIdx])[nextP].t}${all[nextScIdx].place.t}${all[nextScIdx].actions[nextA].t}。` === prevString
-      );
-
-      state.scenarioIdx = nextScIdx;
-      state.timeIdx = nextT;
-      state.personIdx = nextP;
-      state.actionIdx = nextA;
-
-      renderFreeTrain();
-      ORDER.forEach(cat => popCar(cat));
-
-      const s = getCurrentFreeSentence();
-      setFeedback(`已隨機更換為「${s.scenarioName}」情景的四素句！`, '🚂', 'success');
-      speakText(buildSentenceString(s));
-    }
-
-    // ==========================================
-    // 7. 模式二：火車排排坐（順序挑戰）
-    // ==========================================
-    function generateRandomScenarioSentence() {
-      const all = getAllScenarios();
-      const sc = all[Math.floor(Math.random() * all.length)];
-      const people = getScenarioPeople(sc);
-      return {
-        scenarioName: sc.name,
-        time: sc.times[Math.floor(Math.random() * sc.times.length)],
-        person: people[Math.floor(Math.random() * people.length)],
-        place: sc.place,
-        action: sc.actions[Math.floor(Math.random() * sc.actions.length)]
-      };
-    }
-
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function startNewChallenge() {
-      clearHighlights();
-      SoundFX.pop();
-      document.getElementById('trainCarsGrid').classList.remove('animate-chug');
-      document.getElementById('nextChallengeBtn').classList.remove('animate-next-glow');
-      document.getElementById('challengeSpeakBtn').disabled = true;
-
-      // 確保新題目與上一題不同
-      const prevStr = state.challenge.target ? buildSentenceString(state.challenge.target) : '';
-      let target = generateRandomScenarioSentence();
-      let tries = 0;
-      while (tries < 15 && buildSentenceString(target) === prevStr) {
-        target = generateRandomScenarioSentence();
-        tries++;
-      }
-
-      const rawOptions = ORDER.map(cat => ({
-        category: cat,
-        item: target[cat],
-        used: false
-      }));
-
-      state.challenge = {
-        target,
-        options: shuffleArray(rawOptions),
-        placed: { time: null, person: null, place: null, action: null },
-        stepIndex: 0,
-        completed: false
-      };
-
-      document.getElementById('challengeCardsGrid').classList.remove('hidden');
-      document.getElementById('challengeSuccessBox').classList.add('hidden');
-
-      renderChallengeUI();
-      setFeedback('請依順序點選下方詞卡：先找出「什麼時候」吧！', '🟡');
-    }
-
-    function resetCurrentChallenge() {
-      if (!state.challenge.target) return;
-      clearHighlights();
-      SoundFX.pop();
-      document.getElementById('trainCarsGrid').classList.remove('animate-chug');
-      document.getElementById('nextChallengeBtn').classList.remove('animate-next-glow');
-      document.getElementById('challengeSpeakBtn').disabled = true;
-
-      state.challenge.placed = { time: null, person: null, place: null, action: null };
-      state.challenge.stepIndex = 0;
-      state.challenge.completed = false;
-      state.challenge.options.forEach(opt => opt.used = false);
-      state.challenge.options = shuffleArray(state.challenge.options);
-
-      document.getElementById('challengeCardsGrid').classList.remove('hidden');
-      document.getElementById('challengeSuccessBox').classList.add('hidden');
-
-      renderChallengeUI();
-      setFeedback('已重新排列詞卡！請先找出「什麼時候」吧！', '🟡');
-    }
-
-    function toggleColorHint() {
-      SoundFX.pop();
-      state.colorHint = !state.colorHint;
-      document.getElementById('colorHintStatus').textContent = state.colorHint ? '開' : '關';
-      if (state.mode === 'challenge') {
-        renderChallengeUI();
-      }
-    }
-
-    function renderChallengeUI() {
-      const ch = state.challenge;
-      const currentExpectedCat = ORDER[ch.stepIndex];
-
-      // 1. 渲染 4 個車廂插槽
-      ORDER.forEach((cat, idx) => {
-        const carEl = document.getElementById(`car-${cat}`);
-        const contentEl = document.getElementById(`content-${cat}`);
-        const hintEl = document.getElementById(`hint-${cat}`);
-        const placedItem = ch.placed[cat];
-
-        if (placedItem) {
-          carEl.classList.remove('opacity-65', 'ring-4', 'ring-white');
-          contentEl.innerHTML = `
-            <div class="text-5xl sm:text-6xl mb-1 leading-none">${placedItem.e}</div>
-            <div class="text-xl sm:text-2xl font-black tracking-wide text-slate-900">${placedItem.t}</div>
-          `;
-          hintEl.textContent = '✅ 已裝上';
-        } else if (idx === ch.stepIndex) {
-          carEl.classList.remove('opacity-65');
-          carEl.classList.add('ring-4', 'ring-white');
-          contentEl.innerHTML = `
-            <div class="text-4xl sm:text-5xl mb-1 opacity-80">❓</div>
-            <div class="text-sm sm:text-base font-black text-slate-800 bg-white/75 px-2.5 py-0.5 rounded-full">等待裝上</div>
-          `;
-          hintEl.textContent = `請找「${CATEGORY_META[cat].question}」`;
-        } else {
-          carEl.classList.add('opacity-65');
-          carEl.classList.remove('ring-4', 'ring-white');
-          contentEl.innerHTML = `
-            <div class="text-3xl sm:text-4xl mb-1 opacity-50">⬜</div>
-            <div class="text-xs sm:text-sm font-bold text-slate-700">第 ${idx + 1} 節</div>
-          `;
-          hintEl.textContent = CATEGORY_META[cat].question;
-        }
-      });
-
-      // 2. 渲染下方 4 張打亂的選項詞卡
-      const grid = document.getElementById('challengeCardsGrid');
-      grid.innerHTML = '';
-
-      ch.options.forEach((opt, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.id = `opt-card-${idx}`;
-
-        if (opt.used) {
-          btn.disabled = true;
-          btn.className = 'rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-3 min-h-[96px] flex flex-col items-center justify-center opacity-40';
-          btn.innerHTML = `<span class="text-2xl">✅</span><span class="text-xs font-bold text-slate-400 mt-1">已裝上</span>`;
-        } else {
-          const colorCls = state.colorHint
-            ? CATEGORY_META[opt.category].borderClass
-            : 'border-slate-300 bg-white hover:border-sky-400 hover:bg-sky-50';
-          btn.className = `btn-3d rounded-2xl border-4 ${colorCls} p-3 min-h-[96px] shadow-[0_4px_0_rgba(148,163,184,0.65)] flex flex-col items-center justify-center gap-1 cursor-pointer`;
-          btn.onclick = () => handleChallengeOptionClick(idx);
-          btn.innerHTML = `
-            <div class="text-3xl sm:text-4xl leading-none">${opt.item.e}</div>
-            <div class="text-base sm:text-lg font-black text-slate-800">${opt.item.t}</div>
-          `;
-        }
-        grid.appendChild(btn);
-      });
-    }
-
-    function handleChallengeOptionClick(optIdx) {
-      const ch = state.challenge;
-      if (ch.completed) return;
-
-      const opt = ch.options[optIdx];
-      if (!opt || opt.used) return;
-
-      const expectedCat = ORDER[ch.stepIndex];
-
-      if (opt.category === expectedCat) {
-        // 答對了！
-        opt.used = true;
-        ch.placed[expectedCat] = opt.item;
-        ch.stepIndex++;
-
-        SoundFX.correct();
-        renderChallengeUI();
-        popCar(expectedCat);
-
-        if (ch.stepIndex >= ORDER.length) {
-          // 全部 4 節排好，過關慶祝！
-          ch.completed = true;
-          state.stars += 1;
-          saveStars();
-
-          document.getElementById('challengeCardsGrid').classList.add('hidden');
-          document.getElementById('challengeSuccessBox').classList.remove('hidden');
-          document.getElementById('challengeSentenceDisplay').innerHTML = buildSentenceHTML(ch.target, 'cword');
-          document.getElementById('challengeSpeakBtn').disabled = false;
-          document.getElementById('trainCarsGrid').classList.add('animate-chug');
-          document.getElementById('nextChallengeBtn').classList.add('animate-next-glow');
-
-          SoundFX.fanfare();
-          launchConfetti();
-          setFeedback('太棒了！四素句排得完全正確，小火車開動了！', '🎉', 'success');
-
-          setTimeout(() => {
-            highlightSequence('cword');
-            speakText(`太棒了！${buildSentenceString(ch.target)}`);
-          }, 350);
-        } else {
-          // 提示下一個要素
-          const nextCat = ORDER[ch.stepIndex];
-          const nextMeta = CATEGORY_META[nextCat];
-          speakText(opt.item.t);
-          setFeedback(`答對了！接著請找出「${nextMeta.question}」（${nextMeta.label}）！`, nextMeta.icon, 'success');
-        }
-      } else {
-        // 答錯了，給予溫和書面語提示與搖晃動畫
-        SoundFX.wrong();
-        const cardEl = document.getElementById(`opt-card-${optIdx}`);
-        if (cardEl) {
-          cardEl.classList.remove('animate-shake');
-          void cardEl.offsetWidth;
-          cardEl.classList.add('animate-shake');
-        }
-        const expectedMeta = CATEGORY_META[expectedCat];
-        const msg = `請先找出「${expectedMeta.question}」喔！`;
-        setFeedback(msg, '🤔', 'error');
-        speakText(msg);
-      }
-    }
-
-    // ==========================================
-    // 8. 五彩紙屑慶祝動畫 (Canvas)
-    // ==========================================
-    let confettiParticles = [];
-    let confettiAnimId = null;
-
-    function launchConfetti() {
-      const canvas = document.getElementById('confettiCanvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const colors = ['#F59E0B', '#0EA5E9', '#10B981', '#F43F5E', '#A855F7', '#FACC15'];
-      confettiParticles = [];
-
-      for (let i = 0; i < 90; i++) {
-        confettiParticles.push({
-          x: Math.random() * canvas.width,
-          y: -20 - Math.random() * 140,
-          w: 8 + Math.random() * 8,
-          h: 6 + Math.random() * 6,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          vx: (Math.random() - 0.5) * 5,
-          vy: 3 + Math.random() * 5,
-          rot: Math.random() * 360,
-          rotSpeed: (Math.random() - 0.5) * 12
         });
       }
 
-      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      function buildSentenceHTML(s, prefix) {
+        return (
+          '<span id="' + prefix + '-time" class="word-chip chip-time">' + escapeHTML(s.time) + '</span>' +
+          '<span class="punct">，</span>' +
+          '<span id="' + prefix + '-person" class="word-chip chip-person">' + escapeHTML(s.person) + '</span>' +
+          '<span id="' + prefix + '-place" class="word-chip chip-place">' + escapeHTML(s.place) + '</span>' +
+          '<span id="' + prefix + '-action" class="word-chip chip-action">' + escapeHTML(s.action) + '</span>' +
+          '<span class="punct">。</span>'
+        );
+      }
 
-      function renderConfetti() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        let alive = 0;
+      function buildBreakdownHTML(s, prefix, detailed) {
+        return SLOTS.map(function (slot) {
+          const meta = SLOT_META[slot];
+          const word = s[slot];
+          const emoji = getEmoji(word, meta.fallbackEmoji);
+          const labelText = detailed
+            ? meta.icon + ' ' + meta.name + '（' + meta.label + '）'
+            : meta.icon + ' ' + meta.name;
+          return (
+            '<div id="' + prefix + '-' + slot + '" class="breakdown-item ' + meta.bClass + '">' +
+              '<div class="b-label">' + labelText + '</div>' +
+              '<div class="b-val">' + (detailed ? emoji + ' ' : '') + escapeHTML(word) + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
 
-        confettiParticles.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.rot += p.rotSpeed;
-          p.vy += 0.08;
+      function popCarriage(slot) {
+        const el = document.getElementById('car-' + slot);
+        if (!el) return;
+        el.classList.remove('animate-pop');
+        void el.offsetWidth;
+        el.classList.add('animate-pop');
+      }
 
-          if (p.y < canvas.height + 30) {
-            alive++;
-            ctx.save();
-            ctx.translate(p.x, p.y);
-            ctx.rotate((p.rot * Math.PI) / 180);
-            ctx.fillStyle = p.color;
-            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-            ctx.restore();
+      /* ========================================================
+         9. 模式一：自由造句
+      ======================================================== */
+      function renderFreeMode() {
+        const s = getFreeSentence();
+        document.getElementById('freeScenarioTag').textContent = '情景：' + s.scenarioName;
+        document.getElementById('freeSentenceDisplay').innerHTML = buildSentenceHTML(s, 'fword');
+        document.getElementById('freeBreakdownGrid').innerHTML = buildBreakdownHTML(s, 'fbreak', false);
+
+        SLOTS.forEach(function (slot) {
+          const car = document.getElementById('car-' + slot);
+          const content = document.getElementById('car-content-' + slot);
+          const hint = document.getElementById('car-hint-' + slot);
+          const word = s[slot];
+          const emoji = getEmoji(word, SLOT_META[slot].fallbackEmoji);
+
+          car.classList.remove('slot-empty', 'slot-active-pulse');
+          car.disabled = false;
+          content.innerHTML =
+            '<div class="car-emoji">' + emoji + '</div>' +
+            '<div class="car-word">' + escapeHTML(word) + '</div>';
+          hint.textContent = slot === 'place' ? '🔄 切換情景' : '🔄 點擊更換';
+          hint.classList.remove('hidden');
+        });
+      }
+
+      function handleFreeCarriageClick(slot) {
+        if (state.mode !== 'free') return;
+        const sid = cancelAllSpeechAndTimers();
+        SoundFX.pop();
+
+        const scenarios = getAllScenarios();
+        if (slot === 'place') {
+          state.free.scenarioIdx = (state.free.scenarioIdx + 1) % scenarios.length;
+          state.free.timeIdx = 0;
+          state.free.personIdx = 0;
+          state.free.actionIdx = 0;
+        } else if (slot === 'time') {
+          const sc = scenarios[state.free.scenarioIdx];
+          state.free.timeIdx = (state.free.timeIdx + 1) % sc.times.length;
+        } else if (slot === 'person') {
+          const sc = scenarios[state.free.scenarioIdx];
+          state.free.personIdx = (state.free.personIdx + 1) % sc.people.length;
+        } else if (slot === 'action') {
+          const sc = scenarios[state.free.scenarioIdx];
+          state.free.actionIdx = (state.free.actionIdx + 1) % sc.actions.length;
+        }
+
+        renderFreeMode();
+        popCarriage(slot);
+        const s = getFreeSentence();
+        setFeedback('已更換' + SLOT_META[slot].name + '：「' + s[slot] + '」', SLOT_META[slot].icon, '');
+        speakText(s[slot], sid);
+      }
+
+      function handleFreeRandomNext() {
+        const sid = cancelAllSpeechAndTimers();
+        SoundFX.pop();
+        const currentKey = state.free.scenarioIdx + '-' + state.free.timeIdx + '-' + state.free.personIdx + '-' + state.free.actionIdx;
+        const picked = buildRandomSentence(currentKey);
+        if (picked) {
+          state.free.scenarioIdx = picked.sIdx;
+          state.free.timeIdx = picked.tIdx;
+          state.free.personIdx = picked.pIdx;
+          state.free.actionIdx = picked.aIdx;
+        }
+        renderFreeMode();
+        SLOTS.forEach(popCarriage);
+        const s = getFreeSentence();
+        setFeedback('已隨機更換新句子：' + s.scenarioName, '🎲', '');
+        speakText(formatSentenceString(s), sid);
+      }
+
+      /* ========================================================
+         10. 模式二：火車排排坐 + 答對 5 題火車開動出發動畫
+      ======================================================== */
+      function startNewChallenge(speakPromptNow, withArrivalAnimation) {
+        const sid = cancelAllSpeechAndTimers();
+        const picked = buildRandomSentence('');
+        const target = picked.sentence;
+
+        const options = shuffleArray(SLOTS.map(function (slot) {
+          return {
+            slot: slot,
+            word: target[slot],
+            emoji: getEmoji(target[slot], SLOT_META[slot].fallbackEmoji),
+            used: false
+          };
+        }));
+
+        state.challenge = {
+          target: target,
+          options: options,
+          placed: { time: null, person: null, place: null, action: null },
+          step: 0,
+          completed: false,
+          locked: false
+        };
+
+        renderChallengeMode();
+        setFeedback('請聽問題，按順序選出正確的四素句車廂！', '🧩', '');
+
+        if (withArrivalAnimation) {
+          const assembly = document.getElementById('trainAssembly');
+          if (assembly) {
+            assembly.classList.remove('is-departing', 'is-arriving');
+            void assembly.offsetWidth;
+            assembly.classList.add('is-arriving');
+          }
+          arriveFinishTimer = setTimeout(function () {
+            if (sid !== speechSessionId || state.mode !== 'challenge') return;
+            if (assembly) assembly.classList.remove('is-arriving');
+            if (speakPromptNow) speakCurrentQuestion();
+          }, 760);
+        } else if (speakPromptNow) {
+          speakCurrentQuestion();
+        }
+      }
+
+      function resetCurrentChallenge() {
+        if (!state.challenge.target) {
+          startNewChallenge(true, false);
+          return;
+        }
+        cancelAllSpeechAndTimers();
+        SoundFX.pop();
+        state.challenge.placed = { time: null, person: null, place: null, action: null };
+        state.challenge.step = 0;
+        state.challenge.completed = false;
+        state.challenge.locked = false;
+        state.challenge.options.forEach(function (opt) { opt.used = false; });
+
+        renderChallengeMode();
+        setFeedback('已重新排列，請從第 1 節「什麼時候」開始！', '🔄', '');
+        speakCurrentQuestion();
+      }
+
+      function renderChallengeMode() {
+        const ch = state.challenge;
+        document.getElementById('starScoreText').textContent = String(state.stars);
+        renderProgressDots();
+
+        const nextBtn = document.getElementById('challengeNextBtn');
+        const replayLabel = document.getElementById('challengeReplayLabel');
+        const banner = document.getElementById('promptBanner');
+        const bannerText = document.getElementById('promptBannerText');
+        const choicesGrid = document.getElementById('choicesGrid');
+        const resultBox = document.getElementById('resultBox');
+
+        if (ch.completed) {
+          if (!state.isDeparting) {
+            nextBtn.classList.add('animate-next-glow');
+          } else {
+            nextBtn.classList.remove('animate-next-glow');
+          }
+          replayLabel.textContent = '朗讀整句';
+          banner.classList.add('hidden');
+          choicesGrid.classList.add('hidden');
+          resultBox.classList.remove('hidden');
+
+          document.getElementById('resultSentenceDisplay').innerHTML = buildSentenceHTML(ch.target, 'rword');
+          document.getElementById('resultBreakdownGrid').innerHTML = buildBreakdownHTML(ch.target, 'rbreak', true);
+        } else {
+          nextBtn.classList.remove('animate-next-glow');
+          replayLabel.textContent = '重讀問題';
+          banner.classList.remove('hidden');
+          choicesGrid.classList.remove('hidden');
+          resultBox.classList.add('hidden');
+
+          const activeSlot = SLOTS[ch.step];
+          const meta = SLOT_META[activeSlot];
+          banner.className = 'btn-3d prompt-banner ' + meta.theme;
+          bannerText.textContent = '🔊 問題：' + meta.question;
+        }
+
+        SLOTS.forEach(function (slot, idx) {
+          const car = document.getElementById('car-' + slot);
+          const content = document.getElementById('car-content-' + slot);
+          const hint = document.getElementById('car-hint-' + slot);
+          const meta = SLOT_META[slot];
+          const placedWord = ch.placed[slot];
+
+          car.disabled = true;
+          hint.classList.add('hidden');
+
+          if (placedWord) {
+            car.classList.remove('slot-empty', 'slot-active-pulse');
+            content.innerHTML =
+              '<div class="car-emoji">' + getEmoji(placedWord, meta.fallbackEmoji) + '</div>' +
+              '<div class="car-word">' + escapeHTML(placedWord) + '</div>';
+          } else {
+            car.classList.add('slot-empty');
+            if (!ch.completed && idx === ch.step) {
+              car.classList.add('slot-active-pulse');
+            } else {
+              car.classList.remove('slot-active-pulse');
+            }
+            content.innerHTML =
+              '<div class="car-emoji" style="opacity:0.45;">❓</div>' +
+              '<div class="car-placeholder">' + meta.question + '</div>';
           }
         });
 
-        if (alive > 0) {
-          confettiAnimId = requestAnimationFrame(renderConfetti);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (!ch.completed) {
+          choicesGrid.innerHTML = ch.options.map(function (opt, idx) {
+            const disabledAttr = (opt.used || ch.locked) ? ' disabled' : '';
+            const usedClass = opt.used ? ' used' : '';
+            return (
+              '<button type="button" class="btn-3d choice-card' + usedClass + '" data-choice-idx="' + idx + '"' + disabledAttr + '>' +
+                '<span class="choice-emoji">' + opt.emoji + '</span>' +
+                '<span class="choice-word">' + escapeHTML(opt.word) + '</span>' +
+              '</button>'
+            );
+          }).join('');
         }
       }
 
-      renderConfetti();
-    }
-
-    // ==========================================
-    // 9. 家長自訂詞庫彈窗邏輯
-    // ==========================================
-    function openCustomModal() {
-      SoundFX.pop();
-      document.getElementById('customModal').classList.remove('hidden');
-      document.getElementById('customFormError').classList.add('hidden');
-      renderCustomItemsList();
-    }
-
-    function closeCustomModal() {
-      SoundFX.pop();
-      document.getElementById('customModal').classList.add('hidden');
-    }
-
-    function switchCustomTab(tab) {
-      SoundFX.pop();
-      state.customTab = tab;
-      document.getElementById('customFormError').classList.add('hidden');
-
-      const tabP = document.getElementById('customTabPerson');
-      const tabS = document.getElementById('customTabSentence');
-      const panelP = document.getElementById('customPanelPerson');
-      const panelS = document.getElementById('customPanelSentence');
-
-      if (tab === 'person') {
-        tabP.className = 'flex-1 py-2 rounded-t-xl font-black text-sm border-b-4 border-purple-500 text-purple-900 bg-white';
-        tabS.className = 'flex-1 py-2 rounded-t-xl font-black text-sm border-b-4 border-transparent text-slate-500 hover:text-purple-800';
-        panelP.classList.remove('hidden');
-        panelS.classList.add('hidden');
-      } else {
-        tabS.className = 'flex-1 py-2 rounded-t-xl font-black text-sm border-b-4 border-purple-500 text-purple-900 bg-white';
-        tabP.className = 'flex-1 py-2 rounded-t-xl font-black text-sm border-b-4 border-transparent text-slate-500 hover:text-purple-800';
-        panelS.classList.remove('hidden');
-        panelP.classList.add('hidden');
-      }
-    }
-
-    function pickPersonEmoji(emoji) {
-      SoundFX.pop();
-      document.getElementById('customPersonEmoji').value = emoji;
-    }
-
-    function showCustomError(msg) {
-      const errEl = document.getElementById('customFormError');
-      errEl.textContent = `⚠️ ${msg}`;
-      errEl.classList.remove('hidden');
-    }
-
-    function addCustomPerson() {
-      const emoji = document.getElementById('customPersonEmoji').value.trim() || '🧒';
-      const text = document.getElementById('customPersonText').value.trim();
-
-      if (!text) {
-        showCustomError('請輸入人物名稱！');
-        return;
+      function startRepeatQuestionTimer() {
+        clearRepeatTimer();
+        if (!state.repeatEnabled || state.mode !== 'challenge' || state.challenge.completed || state.challenge.locked || state.isDeparting) {
+          return;
+        }
+        repeatIntervalTimer = setInterval(function () {
+          if (!state.repeatEnabled || state.mode !== 'challenge' || state.challenge.completed || state.challenge.locked || state.isDeparting) {
+            clearRepeatTimer();
+            return;
+          }
+          const activeSlot = SLOTS[state.challenge.step];
+          const meta = SLOT_META[activeSlot];
+          speakText(meta.question, speechSessionId);
+        }, 6000);
       }
 
-      document.getElementById('customFormError').classList.add('hidden');
-      state.customPersons.push({ t: text, e: emoji });
-      saveCustomData();
-
-      document.getElementById('customPersonText').value = '';
-      SoundFX.correct();
-      renderCustomItemsList();
-      setFeedback(`已新增家庭人物「${text}」！`, '✨', 'success');
-    }
-
-    function addCustomSentence() {
-      const time = document.getElementById('csTime').value.trim();
-      const person = document.getElementById('csPerson').value.trim();
-      let place = document.getElementById('csPlace').value.trim();
-      const action = document.getElementById('csAction').value.trim();
-
-      if (!time || !person || !place || !action) {
-        showCustomError('請完整填寫時間、人物、地點和事情四個欄位！');
-        return;
+      function speakCurrentQuestion() {
+        if (state.mode !== 'challenge' || state.challenge.completed || state.isDeparting) return;
+        const sid = cancelAllSpeechAndTimers();
+        const activeSlot = SLOTS[state.challenge.step];
+        const meta = SLOT_META[activeSlot];
+        speakText(meta.question, sid, function () {
+          if (sid !== speechSessionId) return;
+          startRepeatQuestionTimer();
+        });
       }
 
-      // 若地點未以「在」開頭，自動補上「在」字讓句子順口
-      if (!place.startsWith('在')) {
-        place = '在' + place;
+      /* 答對 5 題後：火車開動、呠呠聲、冒煙向前走，結束後重置進度並自動進入下一題 */
+      function triggerFiveWinTrainDeparture(sid) {
+        if (sid !== speechSessionId || state.mode !== 'challenge') return;
+        state.isDeparting = true;
+
+        const nextBtn = document.getElementById('challengeNextBtn');
+        if (nextBtn) nextBtn.classList.remove('animate-next-glow');
+
+        const departBanner = document.getElementById('departBanner');
+        if (departBanner) departBanner.classList.remove('hidden');
+
+        setFeedback('呠～呠～！小火車冒著白煙向前開動了！', '🚂', 'success');
+        SoundFX.trainDepart();
+        launchConfetti();
+
+        // 啟動火車向左駛出動畫
+        const assembly = document.getElementById('trainAssembly');
+        if (assembly) {
+          assembly.classList.remove('is-arriving', 'is-departing');
+          void assembly.offsetWidth;
+          assembly.classList.add('is-departing');
+        }
+
+        // 煙囪持續冒出可愛立體白煙團
+        const emitter = document.getElementById('smokeEmitter');
+        if (emitter) {
+          emitter.innerHTML = '';
+          let puffCount = 0;
+          function spawnSmokePuff() {
+            const puff = document.createElement('div');
+            puff.className = 'smoke-puff-depart';
+            const size = 18 + Math.floor(Math.random() * 14);
+            puff.style.width = size + 'px';
+            puff.style.height = size + 'px';
+            puff.style.left = (Math.random() * 6 - 3) + 'px';
+            puff.style.top = (Math.random() * 4 - 2) + 'px';
+            emitter.appendChild(puff);
+            setTimeout(function () {
+              if (puff.parentNode) puff.parentNode.removeChild(puff);
+            }, 1200);
+          }
+          spawnSmokePuff();
+          smokeSpawnInterval = setInterval(function () {
+            puffCount++;
+            spawnSmokePuff();
+            if (puffCount >= 18) {
+              clearInterval(smokeSpawnInterval);
+              smokeSpawnInterval = null;
+            }
+          }, 150);
+        }
+
+        // 約 3.2 秒駛出畫面後，重置進度 0/5 並自動駛入新一列空火車進入下一題
+        departFinishTimer = setTimeout(function () {
+          if (sid !== speechSessionId || state.mode !== 'challenge') return;
+          state.trainProgress = 0;
+          renderProgressDots();
+          startNewChallenge(true, true);
+        }, 3200);
       }
 
-      document.getElementById('customFormError').classList.add('hidden');
-      state.customSentences.push({ time, person, place, action });
-      saveCustomData();
+      function handleChoiceClick(idx) {
+        const ch = state.challenge;
+        if (state.mode !== 'challenge' || ch.completed || ch.locked || state.isDeparting) return;
+        const opt = ch.options[idx];
+        if (!opt || opt.used) return;
 
-      document.getElementById('csTime').value = '';
-      document.getElementById('csPerson').value = '';
-      document.getElementById('csPlace').value = '';
-      document.getElementById('csAction').value = '';
+        const expectedSlot = SLOTS[ch.step];
+        const expectedMeta = SLOT_META[expectedSlot];
 
-      SoundFX.correct();
-      renderCustomItemsList();
-      setFeedback('已新增自訂四素句！', '📝', 'success');
-    }
+        if (opt.slot === expectedSlot) {
+          const sid = cancelAllSpeechAndTimers();
+          SoundFX.ding();
+          opt.used = true;
+          ch.placed[expectedSlot] = opt.word;
+          ch.locked = true;
+          renderChallengeMode();
+          popCarriage(expectedSlot);
 
-    function deleteCustomPerson(idx) {
-      SoundFX.pop();
-      state.customPersons.splice(idx, 1);
-      saveCustomData();
-      renderCustomItemsList();
-      if (state.mode === 'free') renderFreeTrain();
-    }
+          if (ch.step < 3) {
+            setFeedback('答對了！「' + opt.word + '」', '🎉', 'success');
+            speakText(opt.word, sid, function () {
+              if (sid !== speechSessionId) return;
+              // 語音讀完後嚴格延遲 1000ms
+              stepDelayTimer = setTimeout(function () {
+                if (sid !== speechSessionId || state.mode !== 'challenge') return;
+                ch.step += 1;
+                ch.locked = false;
+                const nextMeta = SLOT_META[SLOTS[ch.step]];
+                renderChallengeMode();
+                setFeedback('請找出第 ' + nextMeta.num + ' 節：' + nextMeta.question, nextMeta.icon, '');
+                speakCurrentQuestion();
+              }, 1000);
+            });
+          } else {
+            // 第 4 張「做什麼事情」答對
+            setFeedback('答對了！「' + opt.word + '」！準備朗讀完整四素句…', '🎉', 'success');
+            speakText(opt.word, sid, function () {
+              if (sid !== speechSessionId) return;
+              // 讀完第 4 個詞語後嚴格延遲 1000ms
+              stepDelayTimer = setTimeout(function () {
+                if (sid !== speechSessionId || state.mode !== 'challenge') return;
+                ch.completed = true;
+                ch.locked = false;
+                state.stars += 1;
+                state.trainProgress = Math.min(5, state.trainProgress + 1);
+                saveStars();
+                renderChallengeMode();
+                SoundFX.fanfare();
+                launchConfetti();
 
-    function deleteCustomSentence(idx) {
-      SoundFX.pop();
-      state.customSentences.splice(idx, 1);
-      saveCustomData();
-      if (state.scenarioIdx >= getAllScenarios().length) {
-        state.scenarioIdx = 0;
+                const reachedFive = state.trainProgress >= 5;
+                if (reachedFive) {
+                  setFeedback('太棒了！已經答對 5 題，朗讀完畢後火車就會開動出發！', '🚂', 'success');
+                } else {
+                  setFeedback('太棒了！四素句排得完全正確，再答對 ' + (5 - state.trainProgress) + ' 題就可以開火車！', '🌟', 'success');
+                }
+
+                // 自動從頭到尾朗讀完整四素句並依序亮燈
+                speakFullSequential(ch.target, 'rword', 'rbreak', function (doneSid) {
+                  if (reachedFive && doneSid === speechSessionId && state.mode === 'challenge') {
+                    // 朗讀完畢後稍微停頓 500ms 觸發火車開動大獎勵動畫
+                    departDelayTimer = setTimeout(function () {
+                      triggerFiveWinTrainDeparture(doneSid);
+                    }, 500);
+                  }
+                });
+              }, 1000);
+            });
+          }
+        } else {
+          // 答錯：輕微搖晃並溫柔提示書面語
+          const sid = cancelAllSpeechAndTimers();
+          SoundFX.boing();
+          const btn = document.querySelector('[data-choice-idx="' + idx + '"]');
+          if (btn) {
+            btn.classList.remove('animate-shake');
+            void btn.offsetWidth;
+            btn.classList.add('animate-shake');
+          }
+          setFeedback('再想想喔！現在要找「' + expectedMeta.question + '」', '🤔', 'error');
+          speakText(expectedMeta.question, sid, function () {
+            if (sid !== speechSessionId) return;
+            startRepeatQuestionTimer();
+          });
+        }
       }
-      renderCustomItemsList();
-      if (state.mode === 'free') renderFreeTrain();
-    }
 
-    function resetCustomData() {
-      SoundFX.pop();
-      state.customPersons = [];
-      state.customSentences = [];
-      saveCustomData();
-      state.scenarioIdx = 0;
-      state.timeIdx = 0;
-      state.personIdx = 0;
-      state.actionIdx = 0;
-      renderCustomItemsList();
-      if (state.mode === 'free') renderFreeTrain();
-      setFeedback('已恢復預設詞庫！', '🔄');
-    }
+      /* ========================================================
+         11. 模式切換與工具列控制
+      ======================================================== */
+      function switchMode(newMode) {
+        if (state.mode === newMode) return;
+        cancelAllSpeechAndTimers();
+        SoundFX.pop();
+        state.mode = newMode;
 
-    function renderCustomItemsList() {
-      const container = document.getElementById('customItemsList');
-      container.innerHTML = '';
+        const tabFree = document.getElementById('tabFree');
+        const tabChallenge = document.getElementById('tabChallenge');
+        const freeTop = document.getElementById('freeTopSection');
+        const chalTop = document.getElementById('challengeTopSection');
+        const chalBot = document.getElementById('challengeBottomSection');
 
-      if (state.customPersons.length === 0 && state.customSentences.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">尚未新增任何自訂內容</div>`;
-        return;
+        if (newMode === 'free') {
+          tabFree.classList.add('active');
+          tabChallenge.classList.remove('active');
+          freeTop.classList.remove('hidden');
+          chalTop.classList.add('hidden');
+          chalBot.classList.add('hidden');
+          renderFreeMode();
+          setFeedback('點擊任何一節車廂即可更換詞語', '💡', '');
+        } else {
+          tabFree.classList.remove('active');
+          tabChallenge.classList.add('active');
+          freeTop.classList.add('hidden');
+          chalTop.classList.remove('hidden');
+          chalBot.classList.remove('hidden');
+          startNewChallenge(true, false);
+        }
       }
 
-      state.customPersons.forEach((p, idx) => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 text-sm';
-        row.innerHTML = `
-          <div class="flex items-center gap-2 font-bold text-sky-900">
-            <span class="text-xs bg-sky-200 px-2 py-0.5 rounded-full">人物</span>
-            <span>${p.e} ${p.t}</span>
-          </div>
-          <button type="button" onclick="deleteCustomPerson(${idx})" class="text-xs font-bold text-rose-500 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50">刪除</button>
-        `;
-        container.appendChild(row);
+      function toggleVoiceLang() {
+        const sid = cancelAllSpeechAndTimers();
+        SoundFX.pop();
+        state.lang = state.lang === 'zh-HK' ? 'zh-CN' : 'zh-HK';
+        document.getElementById('voiceLabel').textContent = state.lang === 'zh-HK' ? '廣東話' : '普通話';
+        speakText(state.lang === 'zh-HK' ? '廣東話語音' : '普通話語音', sid);
+      }
+
+      function toggleRepeatPrompt() {
+        SoundFX.pop();
+        state.repeatEnabled = !state.repeatEnabled;
+        const btn = document.getElementById('repeatToggleBtn');
+        const statusEl = document.getElementById('repeatStatusText');
+        statusEl.textContent = state.repeatEnabled ? '開' : '關';
+        btn.className = 'btn-3d ' + (state.repeatEnabled ? 'btn-toggle-on' : 'btn-toggle-off');
+        if (state.repeatEnabled) {
+          startRepeatQuestionTimer();
+        } else {
+          clearRepeatTimer();
+        }
+      }
+
+      /* ========================================================
+         12. 家長自訂詞庫彈窗邏輯
+      ======================================================== */
+      function showCustomError(msg) {
+        const el = document.getElementById('customFormError');
+        if (!msg) {
+          el.classList.add('hidden');
+          el.textContent = '';
+        } else {
+          el.textContent = '⚠️ ' + msg;
+          el.classList.remove('hidden');
+        }
+      }
+
+      function renderCustomList() {
+        const listEl = document.getElementById('customList');
+        const items = [];
+
+        state.customPeople.forEach(function (name, idx) {
+          items.push(
+            '<div class="custom-item">' +
+              '<span>🔵 人物：' + escapeHTML(name) + '</span>' +
+              '<button type="button" class="btn-del-item" data-del-type="person" data-del-idx="' + idx + '">刪除</button>' +
+            '</div>'
+          );
+        });
+
+        state.customSentences.forEach(function (cs, idx) {
+          items.push(
+            '<div class="custom-item">' +
+              '<span>📝 ' + escapeHTML(formatSentenceString(cs)) + '</span>' +
+              '<button type="button" class="btn-del-item" data-del-type="sentence" data-del-idx="' + idx + '">刪除</button>' +
+            '</div>'
+          );
+        });
+
+        if (items.length === 0) {
+          listEl.innerHTML = '<div style="font-size:0.84rem; color:#64748b; text-align:center; padding:10px;">目前尚未新增任何自訂詞語。</div>';
+        } else {
+          listEl.innerHTML = items.join('');
+        }
+      }
+
+      function openCustomModal() {
+        cancelAllSpeechAndTimers();
+        SoundFX.pop();
+        showCustomError('');
+        renderCustomList();
+        document.getElementById('customModal').classList.remove('hidden');
+      }
+
+      function closeCustomModal() {
+        SoundFX.pop();
+        document.getElementById('customModal').classList.add('hidden');
+        if (state.mode === 'free') {
+          renderFreeMode();
+        } else if (!state.challenge.completed) {
+          startRepeatQuestionTimer();
+        }
+      }
+
+      function handleAddCustomPerson() {
+        const input = document.getElementById('customPersonInput');
+        const val = input.value.trim();
+        if (!val) {
+          showCustomError('請輸入人物名稱！');
+          return;
+        }
+        if (state.customPeople.indexOf(val) !== -1) {
+          showCustomError('這個人物名稱已經存在了！');
+          return;
+        }
+        state.customPeople.push(val);
+        saveCustomData();
+        input.value = '';
+        showCustomError('');
+        SoundFX.ding();
+        renderCustomList();
+      }
+
+      function handleAddCustomSentence() {
+        const tEl = document.getElementById('csTime');
+        const pEl = document.getElementById('csPerson');
+        const lEl = document.getElementById('csPlace');
+        const aEl = document.getElementById('csAction');
+        const t = tEl.value.trim();
+        const p = pEl.value.trim();
+        const l = lEl.value.trim();
+        const a = aEl.value.trim();
+
+        if (!t || !p || !l || !a) {
+          showCustomError('請填寫完整的時間、人物、地點及事情四個欄位！');
+          return;
+        }
+        state.customSentences.push({
+          id: 'cs_' + Date.now(),
+          time: t,
+          person: p,
+          place: l,
+          action: a
+        });
+        saveCustomData();
+        tEl.value = '';
+        pEl.value = '';
+        lEl.value = '';
+        aEl.value = '';
+        showCustomError('');
+        SoundFX.ding();
+        renderCustomList();
+      }
+
+      function handleResetDefault() {
+        state.customPeople = [];
+        state.customSentences = [];
+        saveCustomData();
+        state.free.scenarioIdx = 0;
+        state.free.timeIdx = 0;
+        state.free.personIdx = 0;
+        state.free.actionIdx = 0;
+        showCustomError('');
+        SoundFX.pop();
+        renderCustomList();
+      }
+
+      /* ========================================================
+         13. 初始化與事件統一綁定 (DOMContentLoaded)
+      ======================================================== */
+      document.addEventListener('DOMContentLoaded', function () {
+        loadSavedData();
+
+        document.getElementById('tabFree').addEventListener('click', function () {
+          switchMode('free');
+        });
+        document.getElementById('tabChallenge').addEventListener('click', function () {
+          switchMode('challenge');
+        });
+        document.getElementById('voiceToggleBtn').addEventListener('click', toggleVoiceLang);
+        document.getElementById('openCustomBtn').addEventListener('click', openCustomModal);
+
+        // 模式一按鈕
+        document.getElementById('freeNextBtn').addEventListener('click', handleFreeRandomNext);
+        document.getElementById('freeSpeakBtn').addEventListener('click', function () {
+          SoundFX.pop();
+          speakFullSequential(getFreeSentence(), 'fword', 'fbreak');
+        });
+
+        // 4 節車廂點擊事件（模式一）
+        SLOTS.forEach(function (slot) {
+          document.getElementById('car-' + slot).addEventListener('click', function () {
+            handleFreeCarriageClick(slot);
+          });
+        });
+
+        // 模式二按鈕
+        document.getElementById('challengeNextBtn').addEventListener('click', function () {
+          SoundFX.pop();
+          if (state.trainProgress >= 5) {
+            state.trainProgress = 0;
+          }
+          startNewChallenge(true, false);
+        });
+        document.getElementById('challengeResetBtn').addEventListener('click', resetCurrentChallenge);
+        document.getElementById('challengeReplayBtn').addEventListener('click', function () {
+          SoundFX.pop();
+          if (state.challenge.completed && state.challenge.target) {
+            speakFullSequential(state.challenge.target, 'rword', 'rbreak');
+          } else {
+            speakCurrentQuestion();
+          }
+        });
+        document.getElementById('promptBanner').addEventListener('click', function () {
+          SoundFX.pop();
+          speakCurrentQuestion();
+        });
+        document.getElementById('repeatToggleBtn').addEventListener('click', toggleRepeatPrompt);
+
+        // 模式二選項卡事件委派
+        document.getElementById('choicesGrid').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-choice-idx]');
+          if (!btn || btn.disabled) return;
+          const idx = parseInt(btn.getAttribute('data-choice-idx'), 10);
+          if (!isNaN(idx)) {
+            handleChoiceClick(idx);
+          }
+        });
+
+        // 自訂詞庫彈窗
+        document.getElementById('closeCustomBtn').addEventListener('click', closeCustomModal);
+        document.getElementById('customModal').addEventListener('click', function (e) {
+          if (e.target === e.currentTarget) closeCustomModal();
+        });
+        document.getElementById('addPersonBtn').addEventListener('click', handleAddCustomPerson);
+        document.getElementById('addSentenceBtn').addEventListener('click', handleAddCustomSentence);
+        document.getElementById('resetDefaultBtn').addEventListener('click', handleResetDefault);
+
+        document.getElementById('customList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-del-type]');
+          if (!btn) return;
+          const type = btn.getAttribute('data-del-type');
+          const idx = parseInt(btn.getAttribute('data-del-idx'), 10);
+          if (isNaN(idx)) return;
+          if (type === 'person') {
+            state.customPeople.splice(idx, 1);
+          } else if (type === 'sentence') {
+            state.customSentences.splice(idx, 1);
+          }
+          saveCustomData();
+          SoundFX.pop();
+          renderCustomList();
+        });
+
+        // 預設顯示模式一
+        renderFreeMode();
       });
-
-      state.customSentences.forEach((s, idx) => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between bg-purple-50 border border-purple-200 rounded-xl px-3 py-2 text-sm gap-2';
-        row.innerHTML = `
-          <div class="font-bold text-purple-900 truncate">
-            <span class="text-xs bg-purple-200 px-2 py-0.5 rounded-full mr-1">句子</span>
-            <span>${s.time}，${s.person}${s.place}${s.action}。</span>
-          </div>
-          <button type="button" onclick="deleteCustomSentence(${idx})" class="shrink-0 text-xs font-bold text-rose-500 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50">刪除</button>
-        `;
-        container.appendChild(row);
-      });
-    }
-
-    // ==========================================
-    // 10. 初始化應用程式
-    // ==========================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadSavedData();
-      renderFreeTrain();
-    });
-
-    window.addEventListener('resize', () => {
-      const canvas = document.getElementById('confettiCanvas');
-      if (canvas) {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      }
-    });
+    })();
   </script>
 </body>
 </html>
