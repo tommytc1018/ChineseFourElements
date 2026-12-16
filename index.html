@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>🚂 四素句小火車｜K2 中文造句遊戲</title>
+  <title>🚂 素句小火車：二、三、四素句大冒險</title>
   <style>
     /* ==================== 1. 基礎重設與設計變數 ==================== */
     *, *::before, *::after {
@@ -19,25 +19,25 @@
       --text-main: #1e293b;
       --text-muted: #64748b;
 
-      --yellow-bg: #fef08a;
-      --yellow-soft: #fef9c3;
-      --yellow-border: #eab308;
-      --yellow-dark: #a16207;
+      --yellow-bg: #fef3c7;
+      --yellow-soft: #fffbeb;
+      --yellow-border: #f59e0b;
+      --yellow-dark: #92400e;
 
-      --blue-bg: #bae6fd;
-      --blue-soft: #e0f2fe;
-      --blue-border: #0284c7;
-      --blue-dark: #075985;
+      --blue-bg: #dbeafe;
+      --blue-soft: #eff6ff;
+      --blue-border: #3b82f6;
+      --blue-dark: #1e40af;
 
-      --green-bg: #bbf7d0;
-      --green-soft: #dcfce7;
-      --green-border: #16a34a;
-      --green-dark: #166534;
+      --green-bg: #d1fae5;
+      --green-soft: #ecfdf5;
+      --green-border: #10b981;
+      --green-dark: #065f46;
 
-      --red-bg: #fecdd3;
-      --red-soft: #ffe4e6;
-      --red-border: #e11d48;
-      --red-dark: #9f1239;
+      --red-bg: #fee2e2;
+      --red-soft: #fef2f2;
+      --red-border: #ef4444;
+      --red-dark: #991b1b;
 
       --purple-bg: #f3e8ff;
       --purple-border: #9333ea;
@@ -87,9 +87,9 @@
     }
 
     @keyframes popIn {
-      0% { transform: scale(0.9); }
-      55% { transform: scale(1.06); }
-      100% { transform: scale(1); }
+      0% { transform: scale(0.9); opacity: 0.7; }
+      55% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
     }
     .animate-pop {
       animation: popIn 0.28s ease-out;
@@ -115,8 +115,8 @@
     }
 
     @keyframes slotPulse {
-      0%, 100% { box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px rgba(14, 165, 233, 0.45); }
-      50% { box-shadow: 0 0 0 3px #ffffff, 0 0 0 12px rgba(14, 165, 233, 0.15); }
+      0%, 100% { box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px rgba(59, 130, 246, 0.45); }
+      50% { box-shadow: 0 0 0 3px #ffffff, 0 0 0 12px rgba(59, 130, 246, 0.15); }
     }
     .slot-active-pulse {
       animation: slotPulse 1.3s ease-in-out infinite;
@@ -131,37 +131,32 @@
       animation: speakerBounce 1.2s ease-in-out infinite;
     }
 
-    /* 平常緩慢飄煙 */
     @keyframes idleSmoke {
       0% { transform: translate(0, 0) scale(0.5); opacity: 0.75; }
       100% { transform: translate(14px, -28px) scale(1.45); opacity: 0; }
     }
 
-    /* 開火車時大量冒煙向後飄散 */
     @keyframes departSmoke {
       0% { transform: translate(0, 0) scale(0.6); opacity: 0.95; }
       40% { transform: translate(26px, -26px) scale(1.35); opacity: 0.8; }
-      100% { transform: translate(72px, -54px) scale(2.2); opacity: 0; }
+      100% { transform: translate(74px, -56px) scale(2.2); opacity: 0; }
     }
 
-    /* 車輪高速轉動 */
     @keyframes wheelSpin {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(-360deg); }
     }
 
-    /* 火車開動：震動並向左側（火車頭前方）加速駛出 */
     @keyframes trainDepartLeft {
       0%   { transform: translateX(0) translateY(0); }
       8%   { transform: translateX(8px) translateY(-2px); }
       16%  { transform: translateX(-18px) translateY(1px); }
-      28%  { transform: translateX(-70px) translateY(-3px); }
-      45%  { transform: translateX(-220px) translateY(1px); }
-      70%  { transform: translateX(-620px) translateY(-2px); }
-      100% { transform: translateX(-135%) translateY(0); }
+      28%  { transform: translateX(-75px) translateY(-3px); }
+      45%  { transform: translateX(-230px) translateY(1px); }
+      70%  { transform: translateX(-640px) translateY(-2px); }
+      100% { transform: translateX(-138%) translateY(0); }
     }
 
-    /* 新火車從右側平順駛入車站 */
     @keyframes trainArriveRight {
       0%   { transform: translateX(115%); }
       78%  { transform: translateX(-10px); }
@@ -198,7 +193,7 @@
     }
 
     .header-inner {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 7px 12px;
       display: flex;
@@ -209,7 +204,7 @@
     }
 
     .app-title {
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       font-weight: 900;
       color: #0284c7;
       display: flex;
@@ -224,12 +219,13 @@
       border-radius: 16px;
       border: 2px solid #bae6fd;
       gap: 4px;
+      flex-wrap: wrap;
     }
 
     .mode-tab {
-      padding: 6px 14px;
+      padding: 6px 12px;
       border-radius: 12px;
-      font-size: 0.94rem;
+      font-size: 0.9rem;
       font-weight: 800;
       color: #64748b;
       display: flex;
@@ -253,7 +249,7 @@
     .tool-btn {
       padding: 6px 11px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -273,9 +269,9 @@
       border-color: #d8b4fe;
     }
 
-    /* ==================== 4. 主容器與頂部操作列 ==================== */
+    /* ==================== 4. 主容器與共用操作列 ==================== */
     .main-container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 10px 12px 0;
       display: flex;
@@ -292,7 +288,7 @@
     }
 
     .action-bar-card {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       border: 2px solid #bae6fd;
       border-radius: 20px;
       padding: 8px 12px;
@@ -312,12 +308,36 @@
       gap: 7px;
     }
 
+    .submode-pills {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      gap: 3px;
+    }
+
+    .submode-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #475569;
+      transition: all 0.15s ease;
+    }
+
+    .submode-pill.active {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 2px 4px rgba(2, 132, 199, 0.3);
+    }
+
     .btn-primary-orange {
       background: linear-gradient(180deg, #fbbf24 0%, #f97316 100%);
       color: #ffffff;
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 900;
-      padding: 9px 20px;
+      padding: 9px 18px;
       border-radius: 16px;
       box-shadow: 0 4px 0 #c2410c;
       display: inline-flex;
@@ -328,10 +348,10 @@
     .btn-primary-green {
       background: #10b981;
       color: #ffffff;
-      font-size: 1.02rem;
+      font-size: 0.98rem;
       font-weight: 900;
-      padding: 9px 18px;
-      border-radius: 16px;
+      padding: 8px 16px;
+      border-radius: 15px;
       box-shadow: 0 4px 0 #047857;
       display: inline-flex;
       align-items: center;
@@ -341,7 +361,7 @@
     .btn-primary-blue {
       background: #0ea5e9;
       color: #ffffff;
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       font-weight: 900;
       padding: 8px 16px;
       border-radius: 14px;
@@ -355,7 +375,7 @@
       background: #fef3c7;
       color: #92400e;
       border: 2px solid #fcd34d;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 800;
       padding: 6px 12px;
       border-radius: 14px;
@@ -368,7 +388,7 @@
       background: #e0e7ff;
       color: #3730a3;
       border: 2px solid #a5b4fc;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 800;
       padding: 6px 12px;
       border-radius: 14px;
@@ -381,9 +401,9 @@
       background: #d1fae5;
       color: #065f46;
       border: 2px solid #34d399;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 800;
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
     }
 
@@ -391,9 +411,9 @@
       background: #f1f5f9;
       color: #475569;
       border: 2px solid #cbd5e1;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 800;
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
     }
 
@@ -401,7 +421,7 @@
       background: #fef3c7;
       border: 2px solid #f59e0b;
       color: #92400e;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 900;
       padding: 4px 10px;
       border-radius: 999px;
@@ -415,7 +435,7 @@
       background: #fff7ed;
       border: 2px solid #fb923c;
       color: #9a3412;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 900;
       padding: 4px 10px;
       border-radius: 999px;
@@ -431,8 +451,8 @@
     }
 
     .progress-dot {
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       background: #fed7aa;
       border: 2px solid #fb923c;
@@ -446,16 +466,24 @@
       box-shadow: 0 0 6px rgba(249, 115, 22, 0.65);
     }
 
-    /* ==================== 5. 完整句子卡片與分類表 ==================== */
+    /* ==================== 5. 句子卡片、四色分類與偵探選項 ==================== */
     .sentence-card {
       background: #ffffff;
       border: 4px solid #bae6fd;
       border-radius: 22px;
-      padding: 12px 16px;
+      padding: 13px 16px;
       box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
+    }
+
+    .sentence-card-clickable {
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .sentence-card-clickable:hover {
+      border-color: #38bdf8;
     }
 
     .sentence-card-header {
@@ -476,6 +504,12 @@
       border-radius: 999px;
     }
 
+    .pill-worksheet {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
     .scenario-label {
       font-size: 0.82rem;
       font-weight: 700;
@@ -483,7 +517,7 @@
     }
 
     .sentence-display {
-      font-size: clamp(1.25rem, 3vw, 1.9rem);
+      font-size: clamp(1.3rem, 3.2vw, 2rem);
       font-weight: 900;
       text-align: center;
       display: flex;
@@ -492,6 +526,7 @@
       justify-content: center;
       gap: 4px;
       line-height: 1.5;
+      color: #0f172a;
     }
 
     .word-chip {
@@ -501,14 +536,110 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .chip-time   { background: var(--yellow-soft); color: var(--yellow-dark); border-bottom: 4px solid var(--yellow-border); }
-    .chip-person { background: var(--blue-soft);   color: var(--blue-dark);   border-bottom: 4px solid var(--blue-border); }
-    .chip-place  { background: var(--green-soft);  color: var(--green-dark);  border-bottom: 4px solid var(--green-border); }
-    .chip-action { background: var(--red-soft);    color: var(--red-dark);    border-bottom: 4px solid var(--red-border); }
+    .chip-time   { background: var(--yellow-bg); color: var(--yellow-dark); border-bottom: 4px solid var(--yellow-border); }
+    .chip-person { background: var(--blue-bg);   color: var(--blue-dark);   border-bottom: 4px solid var(--blue-border); }
+    .chip-place  { background: var(--green-bg);  color: var(--green-dark);  border-bottom: 4px solid var(--green-border); }
+    .chip-action { background: var(--red-bg);    color: var(--red-dark);    border-bottom: 4px solid var(--red-border); }
 
     .punct {
       color: #94a3b8;
       font-weight: 900;
+    }
+
+    /* 偵探模式：要素拆解徽章與小貼士 */
+    .detective-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 2px dashed #e2e8f0;
+    }
+
+    .det-badge {
+      font-size: 0.88rem;
+      font-weight: 900;
+      padding: 4px 11px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+    }
+
+    .det-plus {
+      font-weight: 900;
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+
+    .det-summary {
+      font-size: 0.92rem;
+      font-weight: 900;
+      background: #fef9c3;
+      color: #854d0e;
+      border: 2px solid #facc15;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .tip-box {
+      background: #fffbeb;
+      border: 2px solid #fcd34d;
+      color: #92400e;
+      border-radius: 14px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* 偵探模式：3 個大型選擇按鈕 */
+    .detective-choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .det-choice-btn {
+      background: #ffffff;
+      border: 3.5px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 5px 0 #94a3b8;
+      color: #0f172a;
+      transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .det-choice-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+      background: #f0f9ff;
+      transform: translateY(-2px);
+    }
+
+    .det-choice-btn.is-correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      box-shadow: 0 5px 0 #15803d;
+      color: #14532d;
+    }
+
+    .det-choice-btn.is-dimmed {
+      opacity: 0.45;
+    }
+
+    .det-choice-title {
+      font-size: clamp(1.15rem, 2.4vw, 1.48rem);
+      font-weight: 900;
+    }
+
+    .det-choice-sub {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #475569;
     }
 
     .breakdown-grid {
@@ -539,12 +670,12 @@
       margin-top: 2px;
     }
 
-    .b-time   { background: var(--yellow-soft); border-color: var(--yellow-border); color: var(--yellow-dark); }
-    .b-person { background: var(--blue-soft);   border-color: var(--blue-border);   color: var(--blue-dark); }
-    .b-place  { background: var(--green-soft);  border-color: var(--green-border);  color: var(--green-dark); }
-    .b-action { background: var(--red-soft);    border-color: var(--red-border);    color: var(--red-dark); }
+    .b-time   { background: var(--yellow-bg); border-color: var(--yellow-border); color: var(--yellow-dark); }
+    .b-person { background: var(--blue-bg);   border-color: var(--blue-border);   color: var(--blue-dark); }
+    .b-place  { background: var(--green-bg);  border-color: var(--green-border);  color: var(--green-dark); }
+    .b-action { background: var(--red-bg);    border-color: var(--red-border);    color: var(--red-dark); }
 
-    /* ==================== 6. 模式二：問題橫幅、慶祝大橫幅與提示條 ==================== */
+    /* ==================== 6. 橫幅與狀態提示條 ==================== */
     .prompt-banner {
       width: 100%;
       border-radius: 18px;
@@ -558,10 +689,10 @@
       text-align: left;
     }
 
-    .prompt-banner.theme-time   { border-color: var(--yellow-border); background: linear-gradient(90deg, var(--yellow-soft), #fff, var(--yellow-soft)); color: var(--yellow-dark); }
-    .prompt-banner.theme-person { border-color: var(--blue-border);   background: linear-gradient(90deg, var(--blue-soft), #fff, var(--blue-soft));     color: var(--blue-dark); }
-    .prompt-banner.theme-place  { border-color: var(--green-border);  background: linear-gradient(90deg, var(--green-soft), #fff, var(--green-soft));   color: var(--green-dark); }
-    .prompt-banner.theme-action { border-color: var(--red-border);    background: linear-gradient(90deg, var(--red-soft), #fff, var(--red-soft));       color: var(--red-dark); }
+    .prompt-banner.theme-time   { border-color: var(--yellow-border); background: linear-gradient(90deg, var(--yellow-bg), #fff, var(--yellow-bg)); color: var(--yellow-dark); }
+    .prompt-banner.theme-person { border-color: var(--blue-border);   background: linear-gradient(90deg, var(--blue-bg), #fff, var(--blue-bg));     color: var(--blue-dark); }
+    .prompt-banner.theme-place  { border-color: var(--green-border);  background: linear-gradient(90deg, var(--green-bg), #fff, var(--green-bg));   color: var(--green-dark); }
+    .prompt-banner.theme-action { border-color: var(--red-border);    background: linear-gradient(90deg, var(--red-bg), #fff, var(--red-bg));       color: var(--red-dark); }
 
     .prompt-left {
       display: flex;
@@ -590,16 +721,15 @@
       flex-shrink: 0;
     }
 
-    /* 答對 5 題火車開動慶祝大橫幅 */
     .depart-banner {
       width: 100%;
       border-radius: 20px;
       border: 4px solid #f59e0b;
       background: linear-gradient(90deg, #fef08a 0%, #ffedd5 50%, #fef08a 100%);
       color: #9a3412;
-      padding: 12px 18px;
+      padding: 11px 18px;
       text-align: center;
-      font-size: clamp(1.1rem, 2.8vw, 1.55rem);
+      font-size: clamp(1.08rem, 2.6vw, 1.48rem);
       font-weight: 900;
       box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
     }
@@ -621,6 +751,7 @@
       background: rgba(255, 255, 255, 0.94);
       border: 2px solid #bae6fd;
       color: #075985;
+      text-align: center;
     }
 
     .feedback-pill.success {
@@ -635,12 +766,12 @@
       color: #9f1239;
     }
 
-    /* ==================== 7. 火車主舞台（左向火車頭 + 4 節車廂 + 鐵軌） ==================== */
+    /* ==================== 7. 火車主舞台（左向火車頭 + 動態/4節車廂 + 鐵軌） ==================== */
     .train-viewport {
       position: relative;
       width: 100%;
       overflow: hidden;
-      padding: 36px 4px 6px;
+      padding: 34px 4px 6px;
     }
 
     .train-assembly {
@@ -653,7 +784,6 @@
       will-change: transform;
     }
 
-    /* 可愛左向火車頭 */
     .locomotive-wrap {
       flex: 0 0 132px;
       display: flex;
@@ -670,7 +800,6 @@
       align-items: flex-end;
     }
 
-    /* 煙囪與冒煙容器 */
     .loco-chimney {
       position: absolute;
       left: 22px;
@@ -723,7 +852,6 @@
       animation: departSmoke 1.15s ease-out forwards;
     }
 
-    /* 鍋爐（左側車身） */
     .loco-boiler {
       position: absolute;
       left: 12px;
@@ -736,7 +864,6 @@
       z-index: 3;
     }
 
-    /* 車頭燈（朝左） */
     .loco-headlight {
       position: absolute;
       left: -9px;
@@ -749,7 +876,6 @@
       box-shadow: -6px 0 14px rgba(250, 204, 21, 0.85);
     }
 
-    /* 排障器（朝左） */
     .loco-cowcatcher {
       position: absolute;
       left: 0;
@@ -761,7 +887,6 @@
       z-index: 4;
     }
 
-    /* 駕駛室（右側） */
     .loco-cab {
       position: absolute;
       right: 4px;
@@ -800,7 +925,6 @@
       font-size: 1rem;
     }
 
-    /* 車底盤 */
     .loco-chassis {
       position: absolute;
       left: 8px;
@@ -812,7 +936,6 @@
       z-index: 4;
     }
 
-    /* 車廂連接器 */
     .coupler {
       position: absolute;
       left: -10px;
@@ -824,7 +947,6 @@
       z-index: 1;
     }
 
-    /* 4 節車廂群組 */
     .carriages-row {
       flex: 1;
       display: grid;
@@ -833,16 +955,44 @@
       align-items: end;
     }
 
+    /* 偵探模式：動態 2/3/4 節車廂或未作答提示 */
+    .detective-carriages-row {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      min-height: 148px;
+    }
+
+    .detective-mystery-box {
+      flex: 1;
+      min-height: 124px;
+      margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 3px dashed #7dd3fc;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 18px;
+      font-size: clamp(1rem, 2.2vw, 1.3rem);
+      font-weight: 900;
+      color: #0369a1;
+      text-align: center;
+    }
+
     .carriage-wrap {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
+      flex: 1;
+      min-width: 0;
     }
 
     .carriage {
       width: 100%;
-      min-height: 148px;
+      min-height: 144px;
       border-radius: 20px;
       border: 4px solid transparent;
       padding: 9px 8px 11px;
@@ -855,10 +1005,10 @@
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .car-time   { background: var(--yellow-bg); border-color: var(--yellow-border); box-shadow: 0 5px 0 #ca8a04; color: var(--yellow-dark); }
-    .car-person { background: var(--blue-bg);   border-color: var(--blue-border);   box-shadow: 0 5px 0 #0369a1; color: var(--blue-dark); }
-    .car-place  { background: var(--green-bg);  border-color: var(--green-border);  box-shadow: 0 5px 0 #15803d; color: var(--green-dark); }
-    .car-action { background: var(--red-bg);    border-color: var(--red-border);    box-shadow: 0 5px 0 #be123c; color: var(--red-dark); }
+    .car-time   { background: var(--yellow-bg); border-color: var(--yellow-border); box-shadow: 0 5px 0 #d97706; color: var(--yellow-dark); }
+    .car-person { background: var(--blue-bg);   border-color: var(--blue-border);   box-shadow: 0 5px 0 #2563eb; color: var(--blue-dark); }
+    .car-place  { background: var(--green-bg);  border-color: var(--green-border);  box-shadow: 0 5px 0 #059669; color: var(--green-dark); }
+    .car-action { background: var(--red-bg);    border-color: var(--red-border);    box-shadow: 0 5px 0 #dc2626; color: var(--red-dark); }
 
     .carriage.slot-empty {
       border-style: dashed;
@@ -873,10 +1023,10 @@
       color: #ffffff;
     }
 
-    .badge-time   { background: #ca8a04; }
-    .badge-person { background: #0284c7; }
-    .badge-place  { background: #16a34a; }
-    .badge-action { background: #e11d48; }
+    .badge-time   { background: #d97706; }
+    .badge-person { background: #2563eb; }
+    .badge-place  { background: #059669; }
+    .badge-action { background: #dc2626; }
 
     .car-content {
       margin: 4px 0;
@@ -884,23 +1034,23 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 70px;
+      min-height: 68px;
     }
 
     .car-emoji {
-      font-size: 2.15rem;
+      font-size: 2.1rem;
       line-height: 1.1;
     }
 
     .car-word {
-      font-size: clamp(1rem, 1.9vw, 1.26rem);
+      font-size: clamp(1rem, 1.9vw, 1.24rem);
       font-weight: 900;
       margin-top: 4px;
       color: #0f172a;
     }
 
     .car-placeholder {
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 900;
       opacity: 0.8;
     }
@@ -908,16 +1058,16 @@
     .car-hint {
       font-size: 0.72rem;
       font-weight: 800;
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.85);
       padding: 2px 9px;
       border-radius: 999px;
     }
 
-    /* 帶輪輻的車輪（轉動時更明顯） */
     .wheels-row {
       display: flex;
       justify-content: space-around;
       width: 74%;
+      max-width: 150px;
       margin-top: -8px;
       z-index: 4;
       pointer-events: none;
@@ -946,7 +1096,6 @@
       border-color: #f59e0b;
     }
 
-    /* 鐵軌 */
     .railway-track {
       height: 11px;
       margin-top: 4px;
@@ -1268,6 +1417,13 @@
       .breakdown-grid {
         grid-template-columns: repeat(2, 1fr);
       }
+      .detective-carriages-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .detective-mystery-box {
+        grid-column: 1 / -1;
+      }
       .action-bar-card {
         justify-content: center;
       }
@@ -1284,6 +1440,11 @@
       .mode-tab {
         flex: 1;
         justify-content: center;
+        font-size: 0.82rem;
+        padding: 6px 8px;
+      }
+      .detective-choices {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -1297,24 +1458,28 @@
     <div class="header-inner">
       <div class="app-title">
         <span>🚂</span>
-        <span>四素句小火車</span>
+        <span>素句小火車</span>
       </div>
 
       <nav class="mode-tabs" aria-label="遊戲模式">
-        <button id="tabFree" type="button" class="mode-tab active">
-          <span>🚂</span>
-          <span>自由造句</span>
+        <button id="tabDetective" type="button" class="mode-tab active">
+          <span>🔍</span>
+          <span>素句小偵探</span>
         </button>
         <button id="tabChallenge" type="button" class="mode-tab">
           <span>🧩</span>
           <span>火車排排坐</span>
+        </button>
+        <button id="tabFree" type="button" class="mode-tab">
+          <span>🎨</span>
+          <span>自由造句</span>
         </button>
       </nav>
 
       <div class="header-tools">
         <button id="voiceToggleBtn" type="button" class="btn-3d tool-btn tool-lang">
           <span>🗣️</span>
-          <span id="voiceLabel">廣東話</span>
+          <span id="voiceLabel">粵語朗讀</span>
         </button>
         <button id="openCustomBtn" type="button" class="btn-3d tool-btn tool-custom">
           <span>✏️</span>
@@ -1327,30 +1492,71 @@
   <!-- ==================== 主內容區 ==================== -->
   <main class="main-container">
 
-    <!-- ===== 模式一頂部：操作列 + 完整四素句卡片 ===== -->
-    <section id="freeTopSection" style="display:flex; flex-direction:column; gap:10px;">
-      <div class="action-bar">
-        <button id="freeNextBtn" type="button" class="btn-3d btn-primary-orange">
-          <span>🎲</span>
-          <span>下一句（隨機更換）</span>
-        </button>
-        <button id="freeSpeakBtn" type="button" class="btn-3d btn-primary-green">
-          <span>🔊</span>
-          <span>朗讀整句</span>
-        </button>
+    <!-- ===== 模式一（預設）：🔍 素句小偵探（二、三、四素句辨識） ===== -->
+    <section id="detectiveTopSection" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="action-bar-card">
+        <div class="action-group">
+          <div class="submode-pills" role="group" aria-label="題庫切換">
+            <button id="subWorksheetBtn" type="button" class="submode-pill">📄 工作紙練習 (6題)</button>
+            <button id="subRandomBtn" type="button" class="submode-pill active">🎲 隨機大挑戰 (全部題庫)</button>
+          </div>
+          <button id="detSpeakBtn" type="button" class="btn-3d btn-soft-indigo">
+            <span>🔊</span>
+            <span>朗讀句子</span>
+          </button>
+          <button id="detNextBtn" type="button" class="btn-3d btn-primary-blue">
+            <span>➡️</span>
+            <span>下一題</span>
+          </button>
+        </div>
+
+        <div class="action-group">
+          <div class="train-progress-badge" title="連續答對 5 題就會開火車出發！">
+            <span>🚂 開火車進度：<span id="detProgressCount">0</span> / 5</span>
+            <span id="detProgressDots" class="progress-dots">
+              <span class="progress-dot"></span>
+              <span class="progress-dot"></span>
+              <span class="progress-dot"></span>
+              <span class="progress-dot"></span>
+              <span class="progress-dot"></span>
+            </span>
+          </div>
+          <div class="star-badge" title="累積星星">
+            <span>⭐</span>
+            <span id="detStarScore">0</span>
+          </div>
+        </div>
       </div>
 
-      <div class="sentence-card">
+      <!-- 句子展示卡（可點擊朗讀） -->
+      <div id="detSentenceCard" class="sentence-card sentence-card-clickable" title="點擊朗讀句子">
         <div class="sentence-card-header">
-          <span class="pill-tag">📝 完整四素句</span>
-          <span id="freeScenarioTag" class="scenario-label">情景：公園</span>
+          <span id="detQuestionBadge" class="pill-tag">🔍 素句小偵探｜第 1 題</span>
+          <span class="scenario-label">🔊 點擊句子可重聽</span>
         </div>
-        <div id="freeSentenceDisplay" class="sentence-display"></div>
-        <div id="freeBreakdownGrid" class="breakdown-grid"></div>
+        <div id="detSentenceDisplay" class="sentence-display"></div>
+        <div id="detBreakdownRow" class="detective-breakdown hidden"></div>
+        <div id="detTipBox" class="tip-box hidden"></div>
+      </div>
+
+      <!-- 3 個大型選擇按鈕 -->
+      <div class="detective-choices" id="detChoicesRow">
+        <button id="detBtn2" data-det-choice="2" type="button" class="btn-3d det-choice-btn">
+          <span class="det-choice-title">二素句</span>
+          <span class="det-choice-sub">2 個要素 · 🚃🚃</span>
+        </button>
+        <button id="detBtn3" data-det-choice="3" type="button" class="btn-3d det-choice-btn">
+          <span class="det-choice-title">三素句</span>
+          <span class="det-choice-sub">3 個要素 · 🚃🚃🚃</span>
+        </button>
+        <button id="detBtn4" data-det-choice="4" type="button" class="btn-3d det-choice-btn">
+          <span class="det-choice-title">四素句</span>
+          <span class="det-choice-sub">4 個要素 · 🚃🚃🚃🚃</span>
+        </button>
       </div>
     </section>
 
-    <!-- ===== 模式二頂部：操作列 + 開火車進度條 + 問題橫幅 ===== -->
+    <!-- ===== 模式二：🧩 火車排排坐（四素句順序拼句） ===== -->
     <section id="challengeTopSection" class="hidden" style="display:flex; flex-direction:column; gap:9px;">
       <div class="action-bar-card">
         <div class="action-group">
@@ -1400,25 +1606,48 @@
         </div>
         <span class="prompt-replay-tag">重讀</span>
       </button>
+    </section>
 
-      <!-- 答對 5 題火車開動慶祝大橫幅 -->
-      <div id="departBanner" class="depart-banner animate-pop hidden">
-        🎉 太棒了！答對 5 題！火車開動出發囉！🚂💨
+    <!-- ===== 模式三：🎨 自由造句（四素句情景自由配搭） ===== -->
+    <section id="freeTopSection" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="action-bar">
+        <button id="freeNextBtn" type="button" class="btn-3d btn-primary-orange">
+          <span>🎲</span>
+          <span>下一句（隨機更換）</span>
+        </button>
+        <button id="freeSpeakBtn" type="button" class="btn-3d btn-primary-green">
+          <span>🔊</span>
+          <span>朗讀整句</span>
+        </button>
+      </div>
+
+      <div class="sentence-card">
+        <div class="sentence-card-header">
+          <span class="pill-tag">📝 完整四素句</span>
+          <span id="freeScenarioTag" class="scenario-label">情景：公園</span>
+        </div>
+        <div id="freeSentenceDisplay" class="sentence-display"></div>
+        <div id="freeBreakdownGrid" class="breakdown-grid"></div>
       </div>
     </section>
 
-    <!-- 狀態提示條 -->
+    <!-- 共用：答對 5 題火車開動慶祝大橫幅 -->
+    <div id="departBanner" class="depart-banner animate-pop hidden">
+      🎉 太棒了！連續答對 5 題，小火車出發啦！🚂💨
+    </div>
+
+    <!-- 共用：狀態提示條 -->
     <div class="feedback-wrap">
       <div id="feedbackPill" class="feedback-pill">
-        <span id="feedbackIcon">💡</span>
-        <span id="feedbackText">點擊任何一節車廂即可更換詞語</span>
+        <span id="feedbackIcon">🔍</span>
+        <span id="feedbackText">請細心閱讀句子，選出這是二素句、三素句還是四素句！</span>
       </div>
     </div>
 
-    <!-- ==================== 火車主舞台（左向火車頭 + 4 節車廂） ==================== -->
+    <!-- ==================== 火車主舞台（左向火車頭 + 車廂 + 鐵軌） ==================== -->
     <section class="train-viewport">
       <div id="trainAssembly" class="train-assembly">
-        <!-- 可愛左向火車頭 -->
+        <!-- 可愛左向蒸氣火車頭 -->
         <div class="locomotive-wrap" aria-hidden="true">
           <div class="loco-body">
             <div id="smokeEmitter" class="smoke-emitter">
@@ -1441,9 +1670,13 @@
           </div>
         </div>
 
-        <!-- 嚴格 4 節四素句車廂 -->
-        <div class="carriages-row">
-          <!-- 1 時間 -->
+        <!-- 模式一（素句小偵探）專屬動態車廂區 -->
+        <div id="detectiveCarriagesRow" class="detective-carriages-row">
+          <div class="detective-mystery-box">❓ 這是幾節車廂的火車呢？</div>
+        </div>
+
+        <!-- 模式二與模式三共用：嚴格 4 節四素句車廂 -->
+        <div id="fourCarriagesRow" class="carriages-row hidden">
           <div class="carriage-wrap">
             <div class="coupler"></div>
             <button id="car-time" data-slot="time" type="button" class="btn-3d carriage car-time">
@@ -1457,7 +1690,6 @@
             </div>
           </div>
 
-          <!-- 2 人物 -->
           <div class="carriage-wrap">
             <div class="coupler"></div>
             <button id="car-person" data-slot="person" type="button" class="btn-3d carriage car-person">
@@ -1471,7 +1703,6 @@
             </div>
           </div>
 
-          <!-- 3 地點 -->
           <div class="carriage-wrap">
             <div class="coupler"></div>
             <button id="car-place" data-slot="place" type="button" class="btn-3d carriage car-place">
@@ -1485,7 +1716,6 @@
             </div>
           </div>
 
-          <!-- 4 事情 -->
           <div class="carriage-wrap">
             <div class="coupler"></div>
             <button id="car-action" data-slot="action" type="button" class="btn-3d carriage car-action">
@@ -1558,7 +1788,7 @@
         <div>
           <div class="custom-list-header">
             <strong style="font-size:0.88rem;">已新增的自訂內容：</strong>
-            <button id="resetDefaultBtn" type="button" class="btn-3d btn-reset-default">🔄 恢復預設詞庫</button>
+            <button id="resetDefaultBtn" type="button" class="btn-3d btn-reset-default">🔄 恢復預設</button>
           </div>
           <div id="customList" class="custom-list"></div>
         </div>
@@ -1572,34 +1802,42 @@
       'use strict';
 
       /* ========================================================
-         1. 詞語圖案對照與 14 個 100% 合乎邏輯的香港情景
+         1. 詞語圖案對照、四素句情景庫 & 素句小偵探 24 題題庫
       ======================================================== */
       const EMOJI_MAP = {
-        '星期天': '☀️', '早上': '🌅', '下午': '🌤️', '放學後': '🎒', '傍晚': '🌇',
-        '上午': '🌞', '上課時': '🔔', '夏天': '⛱️', '假日': '🎈', '清晨': '🌄',
+        '今天': '📅', '星期天': '☀️', '早上': '🌅', '下午': '🌤️', '放學後': '🎒', '傍晚': '🌇',
+        '上午': '🌞', '上課時': '🔔', '夏天': '⛱️', '假日': '🎈', '清晨': '🌄', '週末': '🎉',
         '星期天早上': '☀️', '星期六下午': '🌤️', '晚上': '🌙', '吃過晚飯後': '🍽️',
         '睡覺前': '🛏️', '星期六': '📅', '假日早上': '🎈', '中午': '🕛',
-        '我': '🧒', '我和哥哥': '👦🧒', '我和妹妹': '👧🧒', '爸爸和我': '👨🧒',
+        '我': '🧒', '我們': '👫', '我和哥哥': '👦🧒', '我和妹妹': '👧🧒', '爸爸和我': '👨🧒',
         '媽媽和我': '👩🧒', '爺爺和我': '👴🧒', '奶奶和我': '👵🧒', '我和媽媽': '🧒👩',
         '我和同學': '👧👦', '老師和同學': '👩‍🏫👫', '小明': '👦', '我和弟弟': '🧒👦',
-        '一家人': '👨‍👩‍👧‍👦', '我和姐姐': '🧒👧', '姐姐和我': '👧🧒', '婆婆和我': '👵🧒',
-        '爸爸和媽媽': '👨👩', '我和朋友': '👫', '爸爸': '👨', '媽媽': '👩',
-        '在公園': '🌳', '在超級市場': '🛒', '在課室裏': '🏫', '在海灘上': '🏖️',
-        '在家裏': '🏠', '在圖書館裏': '📚', '在茶樓裏': '🫖', '在餐廳裏': '🍽️',
-        '在動物園裏': '🦁', '在游泳池裏': '🏊', '在遊樂場裏': '🎠', '在麵包店裏': '🥐',
-        '踏單車': '🚲', '散步': '🚶', '吹泡泡': '🫧', '踢足球': '⚽', '捉迷藏': '🙈', '玩滑梯': '🛝',
-        '買水果': '🍎', '買麵包': '🍞', '買牛奶': '🥛', '買蔬菜': '🥬', '選購零食': '🍪',
-        '專心聽課': '👂', '看圖書': '📖', '畫圖畫': '🖍️', '唱歌': '🎵', '做手工': '✂️', '寫字': '✏️',
-        '堆沙堡': '🏰', '拾貝殼': '🐚', '游泳': '🏊', '玩沙子': '🪣', '吹海風': '🌊',
-        '刷牙洗臉': '🪥', '吃早餐': '🥞', '喝牛奶': '🥛', '整理書包': '🎒', '穿衣服': '👕',
-        '看故事書': '📖', '拼積木': '🧱', '畫畫': '🎨', '做功課': '✏️', '玩玩具': '🧸',
-        '聽故事': '🎧', '洗澡': '🛁', '看電視': '📺', '刷牙': '🪥', '準備睡覺': '😴',
+        '一家人': '👨‍👩‍👧‍👦', '家人': '👨‍👩‍👧‍👦', '我和姐姐': '🧒👧', '姐姐和我': '👧🧒',
+        '婆婆和我': '👵🧒', '爸爸和媽媽': '👨👩', '我和朋友': '👫', '爸爸': '👨', '媽媽': '👩',
+        '弟弟': '👦', '妹妹': '👧', '哥哥': '👦', '姐姐': '👧', '姨姨': '👩', '醫生': '👨‍⚕️',
+        '小狗': '🐶', '爺爺': '👴', '小朋友': '🧒', '老師': '👩‍🏫',
+        '在公園': '🌳', '到公園': '🌳', '在超級市場': '🛒', '在課室裏': '🏫', '在課室': '🏫',
+        '在海灘上': '🏖️', '在海灘': '🏖️', '在家裏': '🏠', '在圖書館裏': '📚', '在圖書館': '📚',
+        '在茶樓裏': '🫖', '在茶樓': '🫖', '在餐廳裏': '🍽️', '在動物園裏': '🦁',
+        '在游泳池裏': '🏊', '在遊樂場裏': '🎠', '在麵包店裏': '🥐', '在書房': '📖',
+        '在醫院': '🏥', '在辦公室': '🏢', '在廚房': '🍳', '在客廳': '🛋️',
+        '過馬路': '🚶', '看書': '📖', '在烹飪': '🍳', '幫病人治病': '🩺', '踢足球': '⚽', '工作': '💼',
+        '在睡覺': '😴', '吃蘋果': '🍎', '在奔跑': '🏃', '畫圖畫': '🖍️', '刷牙': '🪥', '看報紙': '📰',
+        '盪鞦韆': '⛓️', '講故事': '📖', '煮晚飯': '🍲', '刷牙洗臉': '🪥', '看圖書': '📖', '去郊遊': '🏕️',
+        '堆沙堡': '🏰', '吃早餐': '🥞', '買水果': '🍎', '看電視': '📺', '看故事書': '📖', '吃點心': '🥟',
+        '踏單車': '🚲', '散步': '🚶', '吹泡泡': '🫧', '捉迷藏': '🙈', '玩滑梯': '🛝',
+        '買麵包': '🍞', '買牛奶': '🥛', '買蔬菜': '🥬', '選購零食': '🍪',
+        '專心聽課': '👂', '唱歌': '🎵', '做手工': '✂️', '寫字': '✏️',
+        '拾貝殼': '🐚', '游泳': '🏊', '玩沙子': '🪣', '吹海風': '🌊',
+        '喝牛奶': '🥛', '整理書包': '🎒', '穿衣服': '👕',
+        '拼積木': '🧱', '畫畫': '🎨', '做功課': '✏️', '玩玩具': '🧸',
+        '聽故事': '🎧', '洗澡': '🛁', '準備睡覺': '😴',
         '借故事書': '📕', '靜靜地閱讀': '🤫', '找繪本': '📚',
-        '吃點心': '🥟', '喝茶': '🍵', '吃蝦餃': '🦐', '吃叉燒包': '🥯',
+        '喝茶': '🍵', '吃蝦餃': '🦐', '吃叉燒包': '🥯',
         '吃午飯': '🍚', '吃晚飯': '🍲', '吃意大利粉': '🍝', '喝果汁': '🧃',
         '看大熊貓': '🐼', '看長頸鹿': '🦒', '看小猴子': '🐒', '拍照片': '📷', '認識動物': '🐾',
         '學游泳': '🛟', '玩水': '💦', '踢水花': '🌊', '練習換氣': '🥽',
-        '盪鞦韆': '⛓️', '玩翹翹板': '⚖️', '爬繩網': '🧗',
+        '玩翹翹板': '⚖️', '爬繩網': '🧗',
         '買菠蘿包': '🥖', '買蛋撻': '🥧', '選購麵包': '🥐', '買生日蛋糕': '🎂'
       };
 
@@ -1607,6 +1845,141 @@
         return EMOJI_MAP[word] || fallback;
       }
 
+      /* 24 題素句小偵探題庫（含工作紙 6 題 + 18 題精選生活句子） */
+      const DETECTIVE_QUESTIONS = [
+        // 工作紙 6 題（嚴格順序 1 至 6）
+        {
+          id: 'w1', isWorksheet: true, worksheetNum: 1, type: 2,
+          parts: [
+            { slot: 'person', text: '爸爸' },
+            { slot: 'action', text: '過馬路' }
+          ]
+        },
+        {
+          id: 'w2', isWorksheet: true, worksheetNum: 2, type: 4,
+          parts: [
+            { slot: 'time', text: '今天' },
+            { slot: 'person', text: '弟弟' },
+            { slot: 'place', text: '在書房' },
+            { slot: 'action', text: '看書' }
+          ]
+        },
+        {
+          id: 'w3', isWorksheet: true, worksheetNum: 3, type: 2,
+          parts: [
+            { slot: 'person', text: '姨姨' },
+            { slot: 'action', text: '在烹飪' }
+          ],
+          tip: '「在烹飪」是指正在做菜（事情），並不是地點喔！'
+        },
+        {
+          id: 'w4', isWorksheet: true, worksheetNum: 4, type: 3,
+          parts: [
+            { slot: 'person', text: '醫生' },
+            { slot: 'place', text: '在醫院' },
+            { slot: 'action', text: '幫病人治病' }
+          ]
+        },
+        {
+          id: 'w5', isWorksheet: true, worksheetNum: 5, type: 4,
+          parts: [
+            { slot: 'time', text: '今天' },
+            { slot: 'person', text: '我和哥哥' },
+            { slot: 'place', text: '到公園' },
+            { slot: 'action', text: '踢足球' }
+          ]
+        },
+        {
+          id: 'w6', isWorksheet: true, worksheetNum: 6, type: 3,
+          parts: [
+            { slot: 'person', text: '媽媽' },
+            { slot: 'place', text: '在辦公室' },
+            { slot: 'action', text: '工作' }
+          ]
+        },
+
+        // 額外 6 題二素句
+        {
+          id: 'd7', isWorksheet: false, type: 2,
+          parts: [{ slot: 'person', text: '妹妹' }, { slot: 'action', text: '在睡覺' }],
+          tip: '「在睡覺」是正在做的事情，不是地點喔！'
+        },
+        {
+          id: 'd8', isWorksheet: false, type: 2,
+          parts: [{ slot: 'person', text: '哥哥' }, { slot: 'action', text: '吃蘋果' }]
+        },
+        {
+          id: 'd9', isWorksheet: false, type: 2,
+          parts: [{ slot: 'person', text: '小狗' }, { slot: 'action', text: '在奔跑' }],
+          tip: '「在奔跑」是正在做的事情，不是地點喔！'
+        },
+        {
+          id: 'd10', isWorksheet: false, type: 2,
+          parts: [{ slot: 'person', text: '姐姐' }, { slot: 'action', text: '畫圖畫' }]
+        },
+        {
+          id: 'd11', isWorksheet: false, type: 2,
+          parts: [{ slot: 'person', text: '弟弟' }, { slot: 'action', text: '刷牙' }]
+        },
+        {
+          id: 'd12', isWorksheet: false, type: 2,
+          parts: [{ slot: 'person', text: '爺爺' }, { slot: 'action', text: '看報紙' }]
+        },
+
+        // 額外 6 題三素句
+        {
+          id: 'd13', isWorksheet: false, type: 3,
+          parts: [{ slot: 'person', text: '小朋友' }, { slot: 'place', text: '在公園' }, { slot: 'action', text: '盪鞦韆' }]
+        },
+        {
+          id: 'd14', isWorksheet: false, type: 3,
+          parts: [{ slot: 'person', text: '老師' }, { slot: 'place', text: '在課室' }, { slot: 'action', text: '講故事' }]
+        },
+        {
+          id: 'd15', isWorksheet: false, type: 3,
+          parts: [{ slot: 'person', text: '爸爸' }, { slot: 'place', text: '在廚房' }, { slot: 'action', text: '煮晚飯' }]
+        },
+        {
+          id: 'd16', isWorksheet: false, type: 3,
+          parts: [{ slot: 'time', text: '早上' }, { slot: 'person', text: '我' }, { slot: 'action', text: '刷牙洗臉' }]
+        },
+        {
+          id: 'd17', isWorksheet: false, type: 3,
+          parts: [{ slot: 'time', text: '放學後' }, { slot: 'person', text: '弟弟' }, { slot: 'action', text: '看圖書' }]
+        },
+        {
+          id: 'd18', isWorksheet: false, type: 3,
+          parts: [{ slot: 'time', text: '星期天' }, { slot: 'person', text: '我們' }, { slot: 'action', text: '去郊遊' }]
+        },
+
+        // 額外 6 題四素句
+        {
+          id: 'd19', isWorksheet: false, type: 4,
+          parts: [{ slot: 'time', text: '星期天' }, { slot: 'person', text: '爸爸' }, { slot: 'place', text: '在海灘' }, { slot: 'action', text: '堆沙堡' }]
+        },
+        {
+          id: 'd20', isWorksheet: false, type: 4,
+          parts: [{ slot: 'time', text: '早上' }, { slot: 'person', text: '我' }, { slot: 'place', text: '在家裏' }, { slot: 'action', text: '吃早餐' }]
+        },
+        {
+          id: 'd21', isWorksheet: false, type: 4,
+          parts: [{ slot: 'time', text: '下午' }, { slot: 'person', text: '媽媽' }, { slot: 'place', text: '在超級市場' }, { slot: 'action', text: '買水果' }]
+        },
+        {
+          id: 'd22', isWorksheet: false, type: 4,
+          parts: [{ slot: 'time', text: '晚上' }, { slot: 'person', text: '家人' }, { slot: 'place', text: '在客廳' }, { slot: 'action', text: '看電視' }]
+        },
+        {
+          id: 'd23', isWorksheet: false, type: 4,
+          parts: [{ slot: 'time', text: '放學後' }, { slot: 'person', text: '妹妹' }, { slot: 'place', text: '在圖書館' }, { slot: 'action', text: '看故事書' }]
+        },
+        {
+          id: 'd24', isWorksheet: false, type: 4,
+          parts: [{ slot: 'time', text: '週末' }, { slot: 'person', text: '我們' }, { slot: 'place', text: '在茶樓' }, { slot: 'action', text: '吃點心' }]
+        }
+      ];
+
+      /* 14 個 100% 合乎邏輯的香港日常生活情景（供模式二與模式三使用） */
       const BASE_SCENARIOS = [
         {
           id: 'park', name: '公園', allowCustomPerson: true,
@@ -1644,14 +2017,14 @@
           actions: ['刷牙洗臉', '吃早餐', '喝牛奶', '整理書包', '穿衣服']
         },
         {
-          id: 'home_day', name: '家裏（日間）', allowCustomPerson: true,
+          id: 'home_day', name: '家裏（下午）', allowCustomPerson: true,
           times: ['放學後', '下午', '星期六下午'],
           people: ['我', '我和哥哥', '姐姐和我', '媽媽和我'],
           place: '在家裏',
           actions: ['看故事書', '拼積木', '畫畫', '做功課', '玩玩具']
         },
         {
-          id: 'home_night', name: '家裏（晚間）', allowCustomPerson: true,
+          id: 'home_night', name: '家裏（晚上）', allowCustomPerson: true,
           times: ['晚上', '吃過晚飯後', '睡覺前'],
           people: ['我', '爸爸和我', '媽媽和我', '一家人'],
           place: '在家裏',
@@ -1710,33 +2083,36 @@
 
       const SLOTS = ['time', 'person', 'place', 'action'];
       const SLOT_META = {
-        time:   { num: 1, name: '時間', label: '什麼時候',   question: '什麼時候？',   icon: '🟡', fallbackEmoji: '⏰', theme: 'theme-time',   bClass: 'b-time' },
-        person: { num: 2, name: '人物', label: '誰人',       question: '誰人？',       icon: '🔵', fallbackEmoji: '🧒', theme: 'theme-person', bClass: 'b-person' },
-        place:  { num: 3, name: '地點', label: '在哪裡',     question: '在哪裡？',     icon: '🟢', fallbackEmoji: '📍', theme: 'theme-place',  bClass: 'b-place' },
-        action: { num: 4, name: '事情', label: '做什麼事情', question: '做什麼事情？', icon: '🔴', fallbackEmoji: '✨', theme: 'theme-action', bClass: 'b-action' }
+        time:   { num: 1, name: '時間', label: '什麼時候',   question: '什麼時候？',   icon: '🟡', fallbackEmoji: '⏰', theme: 'theme-time',   bClass: 'b-time',   carClass: 'car-time',   badgeClass: 'badge-time',   chipClass: 'chip-time' },
+        person: { num: 2, name: '人物', label: '誰人',       question: '誰人？',       icon: '🔵', fallbackEmoji: '🧒', theme: 'theme-person', bClass: 'b-person', carClass: 'car-person', badgeClass: 'badge-person', chipClass: 'chip-person' },
+        place:  { num: 3, name: '地點', label: '在哪裡',     question: '在哪裡？',     icon: '🟢', fallbackEmoji: '📍', theme: 'theme-place',  bClass: 'b-place',  carClass: 'car-place',  badgeClass: 'badge-place',  chipClass: 'chip-place' },
+        action: { num: 4, name: '事情', label: '做什麼事情', question: '做什麼事情？', icon: '🔴', fallbackEmoji: '✨', theme: 'theme-action', bClass: 'b-action', carClass: 'car-action', badgeClass: 'badge-action', chipClass: 'chip-action' }
       };
 
-      const STORAGE_KEY = 'four_element_train_v4_custom';
-      const STARS_KEY = 'four_element_train_v4_stars';
+      const TYPE_NAMES = { 2: '二素句', 3: '三素句', 4: '四素句' };
+      const STORAGE_KEY = 'four_element_train_v5_custom';
+      const STARS_KEY = 'four_element_train_v5_stars';
 
       /* ========================================================
          2. 應用程式狀態
       ======================================================== */
       const state = {
-        mode: 'free',
+        mode: 'detective', // 預設開啟「素句小偵探」
         lang: 'zh-HK',
         repeatEnabled: true,
         stars: 0,
-        trainProgress: 0,       // 0..5（達 5 時觸發火車開動出發動畫）
         isDeparting: false,
         customPeople: [],
         customSentences: [],
 
-        free: {
-          scenarioIdx: 0,
-          timeIdx: 0,
-          personIdx: 0,
-          actionIdx: 0
+        detective: {
+          subMode: 'random', // 'worksheet' | 'random'
+          worksheetIdx: 0,
+          randomQueue: [],
+          randomPos: 0,
+          current: null,
+          answered: false,
+          progress: 0 // 0..5
         },
 
         challenge: {
@@ -1745,7 +2121,15 @@
           placed: { time: null, person: null, place: null, action: null },
           step: 0,
           completed: false,
-          locked: false
+          locked: false,
+          progress: 0 // 0..5
+        },
+
+        free: {
+          scenarioIdx: 0,
+          timeIdx: 0,
+          personIdx: 0,
+          actionIdx: 0
         }
       };
 
@@ -1784,8 +2168,46 @@
       }
 
       /* ========================================================
-         4. 情景與句子輔助函式
+         4. 輔助函式
       ======================================================== */
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function formatDetectivePlainText(q) {
+        let out = '';
+        q.parts.forEach(function (part) {
+          out += part.text;
+          if (part.slot === 'time') out += '，';
+        });
+        return out + '。';
+      }
+
+      function formatDetectiveColoredHTML(q) {
+        let html = '';
+        q.parts.forEach(function (part) {
+          const meta = SLOT_META[part.slot];
+          html += '<span class="word-chip ' + meta.chipClass + '">' + escapeHTML(part.text) + '</span>';
+          if (part.slot === 'time') html += '<span class="punct">，</span>';
+        });
+        return html + '<span class="punct">。</span>';
+      }
+
       function getAllScenarios() {
         const list = BASE_SCENARIOS.map(function (sc) {
           const peopleList = sc.allowCustomPerson && state.customPeople.length > 0
@@ -1860,25 +2282,6 @@
         return s.time + '，' + s.person + s.place + s.action + '。';
       }
 
-      function shuffleArray(arr) {
-        const copy = arr.slice();
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const tmp = copy[i];
-          copy[i] = copy[j];
-          copy[j] = tmp;
-        }
-        return copy;
-      }
-
-      function escapeHTML(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
       /* ========================================================
          5. Web Audio API 音效引擎（含火車呠呠聲與蒸氣行駛聲）
       ======================================================== */
@@ -1935,16 +2338,14 @@
           playTone(783.99, 0.24, 0.14, 'triangle', 0.16);
           playTone(1046.5, 0.36, 0.36, 'triangle', 0.18);
         },
-        /* 火車呠呠聲（雙音和弦汽笛兩聲）+ 蒸氣火車咔嚓行駛音效 */
         trainDepart: function () {
           try {
             const ctx = getAudioContext();
             if (!ctx) return;
             const base = ctx.currentTime;
 
-            // 雙音汽笛函式（呠～）
             function playWhistle(offset, dur) {
-              const freqs = [554.37, 659.25]; // C#5 + E5 清脆火車汽笛
+              const freqs = [554.37, 659.25];
               freqs.forEach(function (f) {
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
@@ -1961,11 +2362,9 @@
               });
             }
 
-            // 兩聲「呠～呠～！」
             playWhistle(0.02, 0.42);
             playWhistle(0.56, 0.68);
 
-            // 蒸氣火車節奏「咔嚓咔嚓」白噪音短脈衝（由慢漸快）
             const bufferSize = Math.floor(ctx.sampleRate * 0.1);
             const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
             const output = noiseBuffer.getChannelData(0);
@@ -1993,7 +2392,7 @@
               t += step;
               step = Math.max(0.14, step * 0.92);
             }
-          } catch (e) { /* 忽略音效錯誤 */ }
+          } catch (e) { /* 忽略 */ }
         }
       };
 
@@ -2192,7 +2591,7 @@
       }
 
       /* ========================================================
-         7. 五彩紙屑慶祝特效
+         7. 五彩紙屑慶祝特效 & 共用 5 題開火車動畫
       ======================================================== */
       function launchConfetti() {
         try {
@@ -2245,8 +2644,67 @@
         } catch (e) { /* 忽略 */ }
       }
 
+      function triggerFiveWinTrainDeparture(sid, onDepartComplete) {
+        if (sid !== speechSessionId) return;
+        state.isDeparting = true;
+
+        const detNextBtn = document.getElementById('detNextBtn');
+        const chalNextBtn = document.getElementById('challengeNextBtn');
+        if (detNextBtn) detNextBtn.classList.remove('animate-next-glow');
+        if (chalNextBtn) chalNextBtn.classList.remove('animate-next-glow');
+
+        const departBanner = document.getElementById('departBanner');
+        if (departBanner) departBanner.classList.remove('hidden');
+
+        setFeedback('呠～呠～！小火車冒著白煙向前開動出發了！', '🚂', 'success');
+        SoundFX.trainDepart();
+        launchConfetti();
+
+        const assembly = document.getElementById('trainAssembly');
+        if (assembly) {
+          assembly.classList.remove('is-arriving', 'is-departing');
+          void assembly.offsetWidth;
+          assembly.classList.add('is-departing');
+        }
+
+        const emitter = document.getElementById('smokeEmitter');
+        if (emitter) {
+          emitter.innerHTML = '';
+          let puffCount = 0;
+          function spawnSmokePuff() {
+            const puff = document.createElement('div');
+            puff.className = 'smoke-puff-depart';
+            const size = 18 + Math.floor(Math.random() * 14);
+            puff.style.width = size + 'px';
+            puff.style.height = size + 'px';
+            puff.style.left = (Math.random() * 6 - 3) + 'px';
+            puff.style.top = (Math.random() * 4 - 2) + 'px';
+            emitter.appendChild(puff);
+            setTimeout(function () {
+              if (puff.parentNode) puff.parentNode.removeChild(puff);
+            }, 1200);
+          }
+          spawnSmokePuff();
+          smokeSpawnInterval = setInterval(function () {
+            puffCount++;
+            spawnSmokePuff();
+            if (puffCount >= 18) {
+              clearInterval(smokeSpawnInterval);
+              smokeSpawnInterval = null;
+            }
+          }, 150);
+        }
+
+        departFinishTimer = setTimeout(function () {
+          if (sid !== speechSessionId) return;
+          if (typeof onDepartComplete === 'function') {
+            onDepartComplete();
+          }
+        }, 3200);
+      }
+
       /* ========================================================
-         8. UI 渲染輔助函式
+         8. UI 渲染共用函式
       ======================================================== */
       function setFeedback(text, icon, tone) {
         const pill = document.getElementById('feedbackPill');
@@ -2258,19 +2716,23 @@
         pill.className = 'feedback-pill' + (tone ? ' ' + tone : '');
       }
 
-      function renderProgressDots() {
-        const countEl = document.getElementById('progressCountText');
-        const dotsWrap = document.getElementById('progressDots');
+      function updateDotsUI(countElId, dotsWrapId, value) {
+        const countEl = document.getElementById(countElId);
+        const dotsWrap = document.getElementById(dotsWrapId);
         if (!countEl || !dotsWrap) return;
-        countEl.textContent = String(state.trainProgress);
+        countEl.textContent = String(value);
         const dots = dotsWrap.querySelectorAll('.progress-dot');
         dots.forEach(function (dot, i) {
-          if (i < state.trainProgress) {
-            dot.classList.add('filled');
-          } else {
-            dot.classList.remove('filled');
-          }
+          if (i < value) dot.classList.add('filled');
+          else dot.classList.remove('filled');
         });
+      }
+
+      function updateAllStarCounters() {
+        const s1 = document.getElementById('detStarScore');
+        const s2 = document.getElementById('starScoreText');
+        if (s1) s1.textContent = String(state.stars);
+        if (s2) s2.textContent = String(state.stars);
       }
 
       function buildSentenceHTML(s, prefix) {
@@ -2310,80 +2772,220 @@
       }
 
       /* ========================================================
-         9. 模式一：自由造句
+         9. 模式一：🔍 素句小偵探（二、三、四素句辨識遊戲）
       ======================================================== */
-      function renderFreeMode() {
-        const s = getFreeSentence();
-        document.getElementById('freeScenarioTag').textContent = '情景：' + s.scenarioName;
-        document.getElementById('freeSentenceDisplay').innerHTML = buildSentenceHTML(s, 'fword');
-        document.getElementById('freeBreakdownGrid').innerHTML = buildBreakdownHTML(s, 'fbreak', false);
+      function initDetectiveRandomQueue() {
+        state.detective.randomQueue = shuffleArray(DETECTIVE_QUESTIONS.map(function (_, i) { return i; }));
+        state.detective.randomPos = 0;
+      }
 
-        SLOTS.forEach(function (slot) {
-          const car = document.getElementById('car-' + slot);
-          const content = document.getElementById('car-content-' + slot);
-          const hint = document.getElementById('car-hint-' + slot);
-          const word = s[slot];
-          const emoji = getEmoji(word, SLOT_META[slot].fallbackEmoji);
+      function loadDetectiveQuestion(speakNow, withArrivalAnimation) {
+        const sid = cancelAllSpeechAndTimers();
+        const det = state.detective;
 
-          car.classList.remove('slot-empty', 'slot-active-pulse');
-          car.disabled = false;
-          content.innerHTML =
-            '<div class="car-emoji">' + emoji + '</div>' +
-            '<div class="car-word">' + escapeHTML(word) + '</div>';
-          hint.textContent = slot === 'place' ? '🔄 切換情景' : '🔄 點擊更換';
-          hint.classList.remove('hidden');
+        if (det.subMode === 'worksheet') {
+          const wsList = DETECTIVE_QUESTIONS.filter(function (q) { return q.isWorksheet; });
+          if (det.worksheetIdx >= wsList.length) det.worksheetIdx = 0;
+          det.current = wsList[det.worksheetIdx];
+        } else {
+          if (!det.randomQueue.length || det.randomPos >= det.randomQueue.length) {
+            initDetectiveRandomQueue();
+          }
+          det.current = DETECTIVE_QUESTIONS[det.randomQueue[det.randomPos]];
+        }
+
+        det.answered = false;
+        renderDetectiveMode();
+        setFeedback('請細心閱讀句子，選出這是二素句、三素句還是四素句！', '🔍', '');
+
+        if (withArrivalAnimation) {
+          const assembly = document.getElementById('trainAssembly');
+          if (assembly) {
+            assembly.classList.remove('is-departing', 'is-arriving');
+            void assembly.offsetWidth;
+            assembly.classList.add('is-arriving');
+          }
+          arriveFinishTimer = setTimeout(function () {
+            if (sid !== speechSessionId || state.mode !== 'detective') return;
+            if (assembly) assembly.classList.remove('is-arriving');
+            if (speakNow && det.current) {
+              speakText(formatDetectivePlainText(det.current), sid);
+            }
+          }, 760);
+        } else if (speakNow && det.current) {
+          speakText(formatDetectivePlainText(det.current), sid);
+        }
+      }
+
+      function goToNextDetectiveQuestion(withArrivalAnimation) {
+        const det = state.detective;
+        if (det.progress >= 5) {
+          det.progress = 0;
+        }
+        if (det.subMode === 'worksheet') {
+          det.worksheetIdx = (det.worksheetIdx + 1) % 6;
+        } else {
+          det.randomPos += 1;
+        }
+        loadDetectiveQuestion(true, withArrivalAnimation);
+      }
+
+      function renderDetectiveMode() {
+        const det = state.detective;
+        const q = det.current;
+        if (!q) return;
+
+        updateAllStarCounters();
+        updateDotsUI('detProgressCount', 'detProgressDots', det.progress);
+
+        const subWs = document.getElementById('subWorksheetBtn');
+        const subRd = document.getElementById('subRandomBtn');
+        if (det.subMode === 'worksheet') {
+          subWs.classList.add('active');
+          subRd.classList.remove('active');
+        } else {
+          subRd.classList.add('active');
+          subWs.classList.remove('active');
+        }
+
+        const badge = document.getElementById('detQuestionBadge');
+        if (det.subMode === 'worksheet') {
+          badge.className = 'pill-tag pill-worksheet';
+          badge.textContent = '📄 工作紙練習｜第 ' + q.worksheetNum + ' / 6 題';
+        } else {
+          badge.className = 'pill-tag';
+          badge.textContent = q.isWorksheet
+            ? '🎲 隨機大挑戰（工作紙精選題）'
+            : '🎲 隨機大挑戰｜全部 24 題庫';
+        }
+
+        const sentDisplay = document.getElementById('detSentenceDisplay');
+        const breakRow = document.getElementById('detBreakdownRow');
+        const tipBox = document.getElementById('detTipBox');
+        const nextBtn = document.getElementById('detNextBtn');
+        const carRow = document.getElementById('detectiveCarriagesRow');
+
+        if (!det.answered) {
+          sentDisplay.textContent = formatDetectivePlainText(q);
+          breakRow.classList.add('hidden');
+          tipBox.classList.add('hidden');
+          nextBtn.classList.remove('animate-next-glow');
+
+          // 未作答時：火車頭後方顯示神秘問號提示
+          carRow.innerHTML = '<div class="detective-mystery-box">❓ 這是幾節車廂的火車呢？</div>';
+        } else {
+          sentDisplay.innerHTML = formatDetectiveColoredHTML(q);
+
+          // 要素拆解徽章
+          const badgesHTML = q.parts.map(function (part) {
+            const meta = SLOT_META[part.slot];
+            return '<span class="det-badge ' + meta.bClass + '">' + meta.icon + ' ' + meta.name + '：' + escapeHTML(part.text) + '</span>';
+          }).join('<span class="det-plus">＋</span>');
+
+          breakRow.innerHTML = badgesHTML +
+            '<span class="det-summary">共 ' + q.type + ' 個要素 ➔ ' + TYPE_NAMES[q.type] + '！</span>';
+          breakRow.classList.remove('hidden');
+
+          if (q.tip) {
+            tipBox.textContent = '💡 小貼士：' + q.tip;
+            tipBox.classList.remove('hidden');
+          } else {
+            tipBox.classList.add('hidden');
+          }
+
+          if (!state.isDeparting) {
+            nextBtn.classList.add('animate-next-glow');
+          } else {
+            nextBtn.classList.remove('animate-next-glow');
+          }
+
+          // 答對後：動態裝上對應 2、3 或 4 節彩色火車車廂
+          carRow.innerHTML = q.parts.map(function (part, idx) {
+            const meta = SLOT_META[part.slot];
+            const emoji = getEmoji(part.text, meta.fallbackEmoji);
+            return (
+              '<div class="carriage-wrap animate-pop">' +
+                '<div class="coupler"></div>' +
+                '<div class="carriage ' + meta.carClass + '">' +
+                  '<span class="car-top-badge ' + meta.badgeClass + '">' + (idx + 1) + ' ' + meta.name + '｜' + meta.label + '</span>' +
+                  '<div class="car-content">' +
+                    '<div class="car-emoji">' + emoji + '</div>' +
+                    '<div class="car-word">' + escapeHTML(part.text) + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="wheels-row"><div class="wheel"></div><div class="wheel"></div></div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        // 更新 3 個答案按鈕狀態
+        [2, 3, 4].forEach(function (num) {
+          const btn = document.getElementById('detBtn' + num);
+          if (!btn) return;
+          btn.classList.remove('is-correct', 'is-dimmed', 'animate-shake');
+          if (det.answered) {
+            btn.disabled = true;
+            if (num === q.type) {
+              btn.classList.add('is-correct');
+            } else {
+              btn.classList.add('is-dimmed');
+            }
+          } else {
+            btn.disabled = false;
+          }
         });
       }
 
-      function handleFreeCarriageClick(slot) {
-        if (state.mode !== 'free') return;
-        const sid = cancelAllSpeechAndTimers();
-        SoundFX.pop();
+      function handleDetectiveChoice(chosenType) {
+        const det = state.detective;
+        if (state.mode !== 'detective' || det.answered || state.isDeparting || !det.current) return;
 
-        const scenarios = getAllScenarios();
-        if (slot === 'place') {
-          state.free.scenarioIdx = (state.free.scenarioIdx + 1) % scenarios.length;
-          state.free.timeIdx = 0;
-          state.free.personIdx = 0;
-          state.free.actionIdx = 0;
-        } else if (slot === 'time') {
-          const sc = scenarios[state.free.scenarioIdx];
-          state.free.timeIdx = (state.free.timeIdx + 1) % sc.times.length;
-        } else if (slot === 'person') {
-          const sc = scenarios[state.free.scenarioIdx];
-          state.free.personIdx = (state.free.personIdx + 1) % sc.people.length;
-        } else if (slot === 'action') {
-          const sc = scenarios[state.free.scenarioIdx];
-          state.free.actionIdx = (state.free.actionIdx + 1) % sc.actions.length;
+        const q = det.current;
+        if (chosenType === q.type) {
+          const sid = cancelAllSpeechAndTimers();
+          det.answered = true;
+          state.stars += 1;
+          det.progress = Math.min(5, det.progress + 1);
+          saveStars();
+
+          SoundFX.fanfare();
+          launchConfetti();
+          renderDetectiveMode();
+
+          const reachedFive = det.progress >= 5;
+          if (reachedFive) {
+            setFeedback('太棒了！答對了！這是' + TYPE_NAMES[q.type] + '，小火車準備出發！', '🚂', 'success');
+          } else {
+            setFeedback('答對了！這是' + TYPE_NAMES[q.type] + '！（再答對 ' + (5 - det.progress) + ' 題就可以開火車！）', '🌟', 'success');
+          }
+
+          speakText('答對了！這是' + TYPE_NAMES[q.type] + '！', sid, function () {
+            if (reachedFive && sid === speechSessionId && state.mode === 'detective') {
+              departDelayTimer = setTimeout(function () {
+                triggerFiveWinTrainDeparture(sid, function () {
+                  det.progress = 0;
+                  goToNextDetectiveQuestion(true);
+                });
+              }, 1000);
+            }
+          });
+        } else {
+          const sid = cancelAllSpeechAndTimers();
+          SoundFX.boing();
+          const btn = document.getElementById('detBtn' + chosenType);
+          if (btn) {
+            btn.classList.remove('animate-shake');
+            void btn.offsetWidth;
+            btn.classList.add('animate-shake');
+          }
+          setFeedback('再數一數這句有幾個要素喔！看看有沒有時間、人物、地點和事情？', '🤔', 'error');
+          speakText('再數一數這句有幾個要素喔！', sid);
         }
-
-        renderFreeMode();
-        popCarriage(slot);
-        const s = getFreeSentence();
-        setFeedback('已更換' + SLOT_META[slot].name + '：「' + s[slot] + '」', SLOT_META[slot].icon, '');
-        speakText(s[slot], sid);
-      }
-
-      function handleFreeRandomNext() {
-        const sid = cancelAllSpeechAndTimers();
-        SoundFX.pop();
-        const currentKey = state.free.scenarioIdx + '-' + state.free.timeIdx + '-' + state.free.personIdx + '-' + state.free.actionIdx;
-        const picked = buildRandomSentence(currentKey);
-        if (picked) {
-          state.free.scenarioIdx = picked.sIdx;
-          state.free.timeIdx = picked.tIdx;
-          state.free.personIdx = picked.pIdx;
-          state.free.actionIdx = picked.aIdx;
-        }
-        renderFreeMode();
-        SLOTS.forEach(popCarriage);
-        const s = getFreeSentence();
-        setFeedback('已隨機更換新句子：' + s.scenarioName, '🎲', '');
-        speakText(formatSentenceString(s), sid);
       }
 
       /* ========================================================
-         10. 模式二：火車排排坐 + 答對 5 題火車開動出發動畫
+         10. 模式二：🧩 火車排排坐（四素句順序拼句）
       ======================================================== */
       function startNewChallenge(speakPromptNow, withArrivalAnimation) {
         const sid = cancelAllSpeechAndTimers();
@@ -2399,14 +3001,12 @@
           };
         }));
 
-        state.challenge = {
-          target: target,
-          options: options,
-          placed: { time: null, person: null, place: null, action: null },
-          step: 0,
-          completed: false,
-          locked: false
-        };
+        state.challenge.target = target;
+        state.challenge.options = options;
+        state.challenge.placed = { time: null, person: null, place: null, action: null };
+        state.challenge.step = 0;
+        state.challenge.completed = false;
+        state.challenge.locked = false;
 
         renderChallengeMode();
         setFeedback('請聽問題，按順序選出正確的四素句車廂！', '🧩', '');
@@ -2448,8 +3048,8 @@
 
       function renderChallengeMode() {
         const ch = state.challenge;
-        document.getElementById('starScoreText').textContent = String(state.stars);
-        renderProgressDots();
+        updateAllStarCounters();
+        updateDotsUI('progressCountText', 'progressDots', ch.progress);
 
         const nextBtn = document.getElementById('challengeNextBtn');
         const replayLabel = document.getElementById('challengeReplayLabel');
@@ -2553,67 +3153,6 @@
         });
       }
 
-      /* 答對 5 題後：火車開動、呠呠聲、冒煙向前走，結束後重置進度並自動進入下一題 */
-      function triggerFiveWinTrainDeparture(sid) {
-        if (sid !== speechSessionId || state.mode !== 'challenge') return;
-        state.isDeparting = true;
-
-        const nextBtn = document.getElementById('challengeNextBtn');
-        if (nextBtn) nextBtn.classList.remove('animate-next-glow');
-
-        const departBanner = document.getElementById('departBanner');
-        if (departBanner) departBanner.classList.remove('hidden');
-
-        setFeedback('呠～呠～！小火車冒著白煙向前開動了！', '🚂', 'success');
-        SoundFX.trainDepart();
-        launchConfetti();
-
-        // 啟動火車向左駛出動畫
-        const assembly = document.getElementById('trainAssembly');
-        if (assembly) {
-          assembly.classList.remove('is-arriving', 'is-departing');
-          void assembly.offsetWidth;
-          assembly.classList.add('is-departing');
-        }
-
-        // 煙囪持續冒出可愛立體白煙團
-        const emitter = document.getElementById('smokeEmitter');
-        if (emitter) {
-          emitter.innerHTML = '';
-          let puffCount = 0;
-          function spawnSmokePuff() {
-            const puff = document.createElement('div');
-            puff.className = 'smoke-puff-depart';
-            const size = 18 + Math.floor(Math.random() * 14);
-            puff.style.width = size + 'px';
-            puff.style.height = size + 'px';
-            puff.style.left = (Math.random() * 6 - 3) + 'px';
-            puff.style.top = (Math.random() * 4 - 2) + 'px';
-            emitter.appendChild(puff);
-            setTimeout(function () {
-              if (puff.parentNode) puff.parentNode.removeChild(puff);
-            }, 1200);
-          }
-          spawnSmokePuff();
-          smokeSpawnInterval = setInterval(function () {
-            puffCount++;
-            spawnSmokePuff();
-            if (puffCount >= 18) {
-              clearInterval(smokeSpawnInterval);
-              smokeSpawnInterval = null;
-            }
-          }, 150);
-        }
-
-        // 約 3.2 秒駛出畫面後，重置進度 0/5 並自動駛入新一列空火車進入下一題
-        departFinishTimer = setTimeout(function () {
-          if (sid !== speechSessionId || state.mode !== 'challenge') return;
-          state.trainProgress = 0;
-          renderProgressDots();
-          startNewChallenge(true, true);
-        }, 3200);
-      }
-
       function handleChoiceClick(idx) {
         const ch = state.challenge;
         if (state.mode !== 'challenge' || ch.completed || ch.locked || state.isDeparting) return;
@@ -2636,7 +3175,6 @@
             setFeedback('答對了！「' + opt.word + '」', '🎉', 'success');
             speakText(opt.word, sid, function () {
               if (sid !== speechSessionId) return;
-              // 語音讀完後嚴格延遲 1000ms
               stepDelayTimer = setTimeout(function () {
                 if (sid !== speechSessionId || state.mode !== 'challenge') return;
                 ch.step += 1;
@@ -2648,35 +3186,34 @@
               }, 1000);
             });
           } else {
-            // 第 4 張「做什麼事情」答對
             setFeedback('答對了！「' + opt.word + '」！準備朗讀完整四素句…', '🎉', 'success');
             speakText(opt.word, sid, function () {
               if (sid !== speechSessionId) return;
-              // 讀完第 4 個詞語後嚴格延遲 1000ms
               stepDelayTimer = setTimeout(function () {
                 if (sid !== speechSessionId || state.mode !== 'challenge') return;
                 ch.completed = true;
                 ch.locked = false;
                 state.stars += 1;
-                state.trainProgress = Math.min(5, state.trainProgress + 1);
+                ch.progress = Math.min(5, ch.progress + 1);
                 saveStars();
                 renderChallengeMode();
                 SoundFX.fanfare();
                 launchConfetti();
 
-                const reachedFive = state.trainProgress >= 5;
+                const reachedFive = ch.progress >= 5;
                 if (reachedFive) {
                   setFeedback('太棒了！已經答對 5 題，朗讀完畢後火車就會開動出發！', '🚂', 'success');
                 } else {
-                  setFeedback('太棒了！四素句排得完全正確，再答對 ' + (5 - state.trainProgress) + ' 題就可以開火車！', '🌟', 'success');
+                  setFeedback('太棒了！四素句排得完全正確，再答對 ' + (5 - ch.progress) + ' 題就可以開火車！', '🌟', 'success');
                 }
 
-                // 自動從頭到尾朗讀完整四素句並依序亮燈
                 speakFullSequential(ch.target, 'rword', 'rbreak', function (doneSid) {
                   if (reachedFive && doneSid === speechSessionId && state.mode === 'challenge') {
-                    // 朗讀完畢後稍微停頓 500ms 觸發火車開動大獎勵動畫
                     departDelayTimer = setTimeout(function () {
-                      triggerFiveWinTrainDeparture(doneSid);
+                      triggerFiveWinTrainDeparture(doneSid, function () {
+                        ch.progress = 0;
+                        startNewChallenge(true, true);
+                      });
                     }, 500);
                   }
                 });
@@ -2684,7 +3221,6 @@
             });
           }
         } else {
-          // 答錯：輕微搖晃並溫柔提示書面語
           const sid = cancelAllSpeechAndTimers();
           SoundFX.boing();
           const btn = document.querySelector('[data-choice-idx="' + idx + '"]');
@@ -2702,7 +3238,80 @@
       }
 
       /* ========================================================
-         11. 模式切換與工具列控制
+         11. 模式三：🎨 自由造句
+      ======================================================== */
+      function renderFreeMode() {
+        const s = getFreeSentence();
+        document.getElementById('freeScenarioTag').textContent = '情景：' + s.scenarioName;
+        document.getElementById('freeSentenceDisplay').innerHTML = buildSentenceHTML(s, 'fword');
+        document.getElementById('freeBreakdownGrid').innerHTML = buildBreakdownHTML(s, 'fbreak', false);
+
+        SLOTS.forEach(function (slot) {
+          const car = document.getElementById('car-' + slot);
+          const content = document.getElementById('car-content-' + slot);
+          const hint = document.getElementById('car-hint-' + slot);
+          const word = s[slot];
+          const emoji = getEmoji(word, SLOT_META[slot].fallbackEmoji);
+
+          car.classList.remove('slot-empty', 'slot-active-pulse');
+          car.disabled = false;
+          content.innerHTML =
+            '<div class="car-emoji">' + emoji + '</div>' +
+            '<div class="car-word">' + escapeHTML(word) + '</div>';
+          hint.textContent = slot === 'place' ? '🔄 切換情景' : '🔄 點擊更換';
+          hint.classList.remove('hidden');
+        });
+      }
+
+      function handleFreeCarriageClick(slot) {
+        if (state.mode !== 'free') return;
+        const sid = cancelAllSpeechAndTimers();
+        SoundFX.pop();
+
+        const scenarios = getAllScenarios();
+        if (slot === 'place') {
+          state.free.scenarioIdx = (state.free.scenarioIdx + 1) % scenarios.length;
+          state.free.timeIdx = 0;
+          state.free.personIdx = 0;
+          state.free.actionIdx = 0;
+        } else if (slot === 'time') {
+          const sc = scenarios[state.free.scenarioIdx];
+          state.free.timeIdx = (state.free.timeIdx + 1) % sc.times.length;
+        } else if (slot === 'person') {
+          const sc = scenarios[state.free.scenarioIdx];
+          state.free.personIdx = (state.free.personIdx + 1) % sc.people.length;
+        } else if (slot === 'action') {
+          const sc = scenarios[state.free.scenarioIdx];
+          state.free.actionIdx = (state.free.actionIdx + 1) % sc.actions.length;
+        }
+
+        renderFreeMode();
+        popCarriage(slot);
+        const s = getFreeSentence();
+        setFeedback('已更換' + SLOT_META[slot].name + '：「' + s[slot] + '」', SLOT_META[slot].icon, '');
+        speakText(s[slot], sid);
+      }
+
+      function handleFreeRandomNext() {
+        const sid = cancelAllSpeechAndTimers();
+        SoundFX.pop();
+        const currentKey = state.free.scenarioIdx + '-' + state.free.timeIdx + '-' + state.free.personIdx + '-' + state.free.actionIdx;
+        const picked = buildRandomSentence(currentKey);
+        if (picked) {
+          state.free.scenarioIdx = picked.sIdx;
+          state.free.timeIdx = picked.tIdx;
+          state.free.personIdx = picked.pIdx;
+          state.free.actionIdx = picked.aIdx;
+        }
+        renderFreeMode();
+        SLOTS.forEach(popCarriage);
+        const s = getFreeSentence();
+        setFeedback('已隨機更換新句子：' + s.scenarioName, '🎲', '');
+        speakText(formatSentenceString(s), sid);
+      }
+
+      /* ========================================================
+         12. 模式切換與工具列控制
       ======================================================== */
       function switchMode(newMode) {
         if (state.mode === newMode) return;
@@ -2710,27 +3319,50 @@
         SoundFX.pop();
         state.mode = newMode;
 
+        const tabDet = document.getElementById('tabDetective');
+        const tabChal = document.getElementById('tabChallenge');
         const tabFree = document.getElementById('tabFree');
-        const tabChallenge = document.getElementById('tabChallenge');
-        const freeTop = document.getElementById('freeTopSection');
+
+        const detTop = document.getElementById('detectiveTopSection');
         const chalTop = document.getElementById('challengeTopSection');
         const chalBot = document.getElementById('challengeBottomSection');
+        const freeTop = document.getElementById('freeTopSection');
 
-        if (newMode === 'free') {
-          tabFree.classList.add('active');
-          tabChallenge.classList.remove('active');
-          freeTop.classList.remove('hidden');
-          chalTop.classList.add('hidden');
-          chalBot.classList.add('hidden');
-          renderFreeMode();
-          setFeedback('點擊任何一節車廂即可更換詞語', '💡', '');
-        } else {
-          tabFree.classList.remove('active');
-          tabChallenge.classList.add('active');
-          freeTop.classList.add('hidden');
+        const detCarRow = document.getElementById('detectiveCarriagesRow');
+        const fourCarRow = document.getElementById('fourCarriagesRow');
+
+        tabDet.classList.remove('active');
+        tabChal.classList.remove('active');
+        tabFree.classList.remove('active');
+        detTop.classList.add('hidden');
+        chalTop.classList.add('hidden');
+        chalBot.classList.add('hidden');
+        freeTop.classList.add('hidden');
+        detCarRow.classList.add('hidden');
+        fourCarRow.classList.add('hidden');
+
+        if (newMode === 'detective') {
+          tabDet.classList.add('active');
+          detTop.classList.remove('hidden');
+          detCarRow.classList.remove('hidden');
+          if (!state.detective.current) {
+            loadDetectiveQuestion(false, false);
+          } else {
+            renderDetectiveMode();
+            setFeedback('請細心閱讀句子，選出這是二素句、三素句還是四素句！', '🔍', '');
+          }
+        } else if (newMode === 'challenge') {
+          tabChal.classList.add('active');
           chalTop.classList.remove('hidden');
           chalBot.classList.remove('hidden');
+          fourCarRow.classList.remove('hidden');
           startNewChallenge(true, false);
+        } else {
+          tabFree.classList.add('active');
+          freeTop.classList.remove('hidden');
+          fourCarRow.classList.remove('hidden');
+          renderFreeMode();
+          setFeedback('點擊任何一節車廂即可更換詞語', '💡', '');
         }
       }
 
@@ -2738,8 +3370,8 @@
         const sid = cancelAllSpeechAndTimers();
         SoundFX.pop();
         state.lang = state.lang === 'zh-HK' ? 'zh-CN' : 'zh-HK';
-        document.getElementById('voiceLabel').textContent = state.lang === 'zh-HK' ? '廣東話' : '普通話';
-        speakText(state.lang === 'zh-HK' ? '廣東話語音' : '普通話語音', sid);
+        document.getElementById('voiceLabel').textContent = state.lang === 'zh-HK' ? '粵語朗讀' : '普通話朗讀';
+        speakText(state.lang === 'zh-HK' ? '粵語朗讀' : '普通話朗讀', sid);
       }
 
       function toggleRepeatPrompt() {
@@ -2757,7 +3389,7 @@
       }
 
       /* ========================================================
-         12. 家長自訂詞庫彈窗邏輯
+         13. 家長自訂詞庫彈窗邏輯
       ======================================================== */
       function showCustomError(msg) {
         const el = document.getElementById('customFormError');
@@ -2812,7 +3444,7 @@
         document.getElementById('customModal').classList.add('hidden');
         if (state.mode === 'free') {
           renderFreeMode();
-        } else if (!state.challenge.completed) {
+        } else if (state.mode === 'challenge' && !state.challenge.completed) {
           startRepeatQuestionTimer();
         }
       }
@@ -2881,39 +3513,68 @@
       }
 
       /* ========================================================
-         13. 初始化與事件統一綁定 (DOMContentLoaded)
+         14. 初始化與事件統一綁定 (DOMContentLoaded)
       ======================================================== */
       document.addEventListener('DOMContentLoaded', function () {
         loadSavedData();
+        initDetectiveRandomQueue();
 
-        document.getElementById('tabFree').addEventListener('click', function () {
-          switchMode('free');
+        // 頂部導覽切換
+        document.getElementById('tabDetective').addEventListener('click', function () {
+          switchMode('detective');
         });
         document.getElementById('tabChallenge').addEventListener('click', function () {
           switchMode('challenge');
         });
+        document.getElementById('tabFree').addEventListener('click', function () {
+          switchMode('free');
+        });
         document.getElementById('voiceToggleBtn').addEventListener('click', toggleVoiceLang);
         document.getElementById('openCustomBtn').addEventListener('click', openCustomModal);
 
-        // 模式一按鈕
-        document.getElementById('freeNextBtn').addEventListener('click', handleFreeRandomNext);
-        document.getElementById('freeSpeakBtn').addEventListener('click', function () {
+        // 模式一：素句小偵探事件
+        document.getElementById('subWorksheetBtn').addEventListener('click', function () {
+          if (state.detective.subMode === 'worksheet') return;
           SoundFX.pop();
-          speakFullSequential(getFreeSentence(), 'fword', 'fbreak');
+          state.detective.subMode = 'worksheet';
+          state.detective.worksheetIdx = 0;
+          loadDetectiveQuestion(true, false);
+        });
+        document.getElementById('subRandomBtn').addEventListener('click', function () {
+          if (state.detective.subMode === 'random') return;
+          SoundFX.pop();
+          state.detective.subMode = 'random';
+          initDetectiveRandomQueue();
+          loadDetectiveQuestion(true, false);
+        });
+        document.getElementById('detSpeakBtn').addEventListener('click', function () {
+          if (!state.detective.current) return;
+          const sid = cancelAllSpeechAndTimers();
+          SoundFX.pop();
+          speakText(formatDetectivePlainText(state.detective.current), sid);
+        });
+        document.getElementById('detSentenceCard').addEventListener('click', function () {
+          if (!state.detective.current) return;
+          const sid = cancelAllSpeechAndTimers();
+          SoundFX.pop();
+          speakText(formatDetectivePlainText(state.detective.current), sid);
+        });
+        document.getElementById('detNextBtn').addEventListener('click', function () {
+          SoundFX.pop();
+          goToNextDetectiveQuestion(false);
+        });
+        document.getElementById('detChoicesRow').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-det-choice]');
+          if (!btn || btn.disabled) return;
+          const num = parseInt(btn.getAttribute('data-det-choice'), 10);
+          if (!isNaN(num)) handleDetectiveChoice(num);
         });
 
-        // 4 節車廂點擊事件（模式一）
-        SLOTS.forEach(function (slot) {
-          document.getElementById('car-' + slot).addEventListener('click', function () {
-            handleFreeCarriageClick(slot);
-          });
-        });
-
-        // 模式二按鈕
+        // 模式二：火車排排坐事件
         document.getElementById('challengeNextBtn').addEventListener('click', function () {
           SoundFX.pop();
-          if (state.trainProgress >= 5) {
-            state.trainProgress = 0;
+          if (state.challenge.progress >= 5) {
+            state.challenge.progress = 0;
           }
           startNewChallenge(true, false);
         });
@@ -2931,18 +3592,26 @@
           speakCurrentQuestion();
         });
         document.getElementById('repeatToggleBtn').addEventListener('click', toggleRepeatPrompt);
-
-        // 模式二選項卡事件委派
         document.getElementById('choicesGrid').addEventListener('click', function (e) {
           const btn = e.target.closest('[data-choice-idx]');
           if (!btn || btn.disabled) return;
           const idx = parseInt(btn.getAttribute('data-choice-idx'), 10);
-          if (!isNaN(idx)) {
-            handleChoiceClick(idx);
-          }
+          if (!isNaN(idx)) handleChoiceClick(idx);
         });
 
-        // 自訂詞庫彈窗
+        // 模式三：自由造句事件
+        document.getElementById('freeNextBtn').addEventListener('click', handleFreeRandomNext);
+        document.getElementById('freeSpeakBtn').addEventListener('click', function () {
+          SoundFX.pop();
+          speakFullSequential(getFreeSentence(), 'fword', 'fbreak');
+        });
+        SLOTS.forEach(function (slot) {
+          document.getElementById('car-' + slot).addEventListener('click', function () {
+            handleFreeCarriageClick(slot);
+          });
+        });
+
+        // 自訂詞庫彈窗事件
         document.getElementById('closeCustomBtn').addEventListener('click', closeCustomModal);
         document.getElementById('customModal').addEventListener('click', function (e) {
           if (e.target === e.currentTarget) closeCustomModal();
@@ -2950,7 +3619,6 @@
         document.getElementById('addPersonBtn').addEventListener('click', handleAddCustomPerson);
         document.getElementById('addSentenceBtn').addEventListener('click', handleAddCustomSentence);
         document.getElementById('resetDefaultBtn').addEventListener('click', handleResetDefault);
-
         document.getElementById('customList').addEventListener('click', function (e) {
           const btn = e.target.closest('[data-del-type]');
           if (!btn) return;
@@ -2967,8 +3635,8 @@
           renderCustomList();
         });
 
-        // 預設顯示模式一
-        renderFreeMode();
+        // 預設載入「素句小偵探」模式
+        loadDetectiveQuestion(false, false);
       });
     })();
   </script>
